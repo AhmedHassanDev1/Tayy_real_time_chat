@@ -1,0 +1,127 @@
+Acceptance run, 2026-12-19, branch backend-closure
+
+== server: npm test
+✔ client queries.js is valid against the schema
+✔ client mutations.js is valid against the schema
+✔ signup stores a lowercase email and a hashed password
+✔ a duplicate email is refused in any letter case
+✔ login sets a cookie, /auth/me reads it, logout revokes it
+✔ a wrong password is refused with the generic message
+✔ edite_user changes the name in the database and rejects foreign image urls
+✔ the first direct message creates one conversation, reused from either side
+✔ ten concurrent first messages from both sides create exactly one conversation
+✔ a user cannot message themselves or a user that does not exist
+✔ a blocked user cannot be messaged in either direction
+✔ the same client_message_id is stored once, sequentially and under five concurrent retries
+✔ empty, whitespace-only, too long and NUL-containing messages are refused and not stored
+✔ history pages: newest first ascending, offset walks back, after_id returns only newer, limit capped
+✔ conversations are ordered by activity, show previews and unread counts; mark_read clears them
+✔ a receipt goes sent, delivered, read, and watermarks never go backwards
+✔ delete_message is sender-only and wipes the text for everyone in the database
+✔ hide_message hides the message only for the caller
+✔ create_group makes the creator admin and reports members
+✔ add_members gives newcomers the history already read, and new messages unread
+✔ a removed member can neither read nor send
+✔ non-admins cannot add, remove, rename, promote or delete; nothing changes
+✔ set_admin promotes and demotes, and the last admin cannot be demoted
+✔ leave_group promotes the earliest remaining member when the last admin leaves
+✔ the last member to leave deletes the conversation and its messages
+✔ delete_group removes the conversation for every member
+✔ a png upload is stored with its media and the cloud asset
+✔ html disguised as image/png is refused and nothing is stored
+✔ a file over 10 MB is refused and nothing is stored
+✔ eleven files in one message are refused and nothing is stored
+✔ deleting an attachment message destroys its cloud asset
+✔ a cloud failure stores nothing
+✔ the database itself rejects duplicate direct keys, duplicate client ids, self blocks and phantom members
+✔ the first run applies the closure migration and returns its name
+✔ conversation_members is backfilled from members[] and skips users that do not exist
+✔ only the oldest of two duplicate direct conversations gets the direct_key
+✔ message seq follows createdAt order, not id order
+✔ a message sent by the deleted sender is marked deleted, others are not
+✔ no rows are lost and legacy columns keep their data
+✔ running migrate again applies nothing
+✔ after migration new messages continue the sequence and the direct key is unique
+✔ allows up to max calls then blocks
+✔ keys are counted independently
+✔ window expiry starts a new window
+✔ resetRateLimits clears counters
+✔ message reaches every tab of the recipient and the sender's other tab
+✔ a retry with the same client_message_id is stored and emitted once
+✔ message-delivered and mark-read ack and produce receipts for the sender
+✔ delete-message 'everyone' reaches all members; 'for me' reaches only the caller's tabs
+✔ typing reaches the other member only
+✔ presence: online when a partner connects, offline only after the last tab closes, IsOnline agrees
+✔ logout disconnects that session's sockets and no others
+✔ a socket is disconnected when its session expires
+✔ a removed group member stops receiving events immediately
+✔ blocked users get no presence, typing or new direct messages
+✔ after a reconnect, messages(after_id) returns exactly the missed messages
+✔ messages and sessions survive a server restart
+✔ C cannot read the A-B conversation (HTTP)
+✔ C cannot list the A-B messages (HTTP)
+✔ C cannot page A-B messages after a foreign message id (HTTP)
+✔ C cannot send into the A-B conversation (HTTP)
+✔ C cannot mark the A-B conversation read (HTTP)
+✔ C cannot delete A's message (HTTP)
+✔ C cannot hide A's message (HTTP)
+✔ C cannot add itself to the A-B group (HTTP)
+✔ C cannot remove B from the A-B group (HTTP)
+✔ C cannot rename the A-B group (HTTP)
+✔ C cannot make B an admin of the A-B group (HTTP)
+✔ C cannot leave the A-B group on their behalf (HTTP)
+✔ C cannot delete the A-B group (HTTP)
+✔ C cannot delete the A-B direct conversation (HTTP)
+✔ C cannot send a file into the A-B conversation (HTTP multipart)
+✔ C does not see the A-B conversation or the group in its own list
+✔ C cannot type into the A-B conversation (socket)
+✔ C cannot mark the A-B conversation read (socket)
+✔ C cannot acknowledge delivery of A's message (socket)
+✔ C cannot unsend A's message for everyone (socket)
+✔ C cannot hide A's message for me (socket)
+✔ a forged send-message from C reaches nobody and stores nothing
+✔ C cannot see A's email through search
+✔ a socket without a token is refused
+✔ sockets with forged, unsigned, expired or unknown-session tokens are refused
+✔ a revoked session's token is refused by sockets and GraphQL
+✔ a ?user_id=<A> query on C's socket still acts as C
+✔ a foreign Origin is refused on POST /auth/login and POST /graphql, and on the socket handshake
+✔ GraphQL without a session returns UNAUTHENTICATED
+✔ multipart upload without a session is refused before any upload
+✔ login brute force is rate limited with 429
+✔ more than 10 aliased root fields in one request is rejected
+✔ error responses contain no stack traces, SQL, or file paths
+✔ search treats % and _ in the term literally
+✔ SQL-like input in ids and search is harmless
+✔ malformed socket payloads do not crash the server
+✔ two users exchange a message in real time and with a file
+✔ presence is answered without extra work per alias, sockets are capped, and requests are rate limited
+✔ detectKind recognises magic bytes only
+✔ accepts a valid png and uploads it to the messenger folder
+✔ rejects html sent with an image mimetype
+✔ rejects a file over the size limit
+✔ rejects an empty file
+✔ rejects more than MAX_FILES
+✔ client filename never reaches the disk
+✔ temp files are removed after success
+✔ a second invalid file destroys the first uploaded asset
+✔ cloudinary failure rejects with a generic message and leaves no temp file
+✔ destroyAssets never throws
+ℹ tests 106
+ℹ pass 106
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+
+== client: npm test
+✔ posted identity is ignored: no backend session, no login
+✔ identity comes from the backend session the cookie belongs to
+ℹ tests 2
+ℹ pass 2
+ℹ fail 0
+
+== server: npm audit
+found 0 vulnerabilities
+== client: npm audit --omit=dev
+found 0 vulnerabilities

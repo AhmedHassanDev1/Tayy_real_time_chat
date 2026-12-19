@@ -1,23 +1,34 @@
-version: '3'
-name: chat_App
-services:
-  client:
-    build: ./client  
-    container_name: client
-    environment: 
-      - port: 8000
-    ports: 
-      - "3000:3000"
-    volumes:
-      - ./client:/app:ro 
-  server:
-    build: ./server  
-    container_name: server
-    environment: 
-      - port: 8000
-    ports: 
-      - "8000:8000"
-    volumes:
-      - ./server:/app:ro
-       
+# Production override. Use together with the base file:
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+# Public URLs must match what browsers see (behind your reverse proxy).
+# Required: PUBLIC_API_URL, PUBLIC_AUTH_URL, PUBLIC_SOCKET_IO_URL, CLIENT_URL, NEXTAUTH_URL.
+# Set COOKIE_DOMAIN (e.g. .example.com) when frontend and API are on sibling subdomains.
 
+services:
+  postgres:
+    restart: unless-stopped
+
+  redis:
+    restart: unless-stopped
+
+  migrate:
+    environment:
+      NODE_ENV: production
+
+  server:
+    restart: unless-stopped
+    environment:
+      CLIENT_URL: ${CLIENT_URL:?Set CLIENT_URL to the exact frontend origin, e.g. https://app.example.com}
+      # One reverse proxy hop (nginx) in front of the server.
+      TRUST_PROXY: "1"
+      COOKIE_DOMAIN: ${COOKIE_DOMAIN:-}
+
+  client:
+    restart: unless-stopped
+    build:
+      args:
+        NEXT_PUBLIC_API_URL: ${PUBLIC_API_URL:?Set PUBLIC_API_URL, e.g. https://api.example.com/graphql}
+        NEXT_PUBLIC_AUTH_URL: ${PUBLIC_AUTH_URL:?Set PUBLIC_AUTH_URL, e.g. https://api.example.com/auth}
+        NEXT_PUBLIC_SOCKET_IO: ${PUBLIC_SOCKET_IO_URL:?Set PUBLIC_SOCKET_IO_URL, e.g. https://api.example.com}
+    environment:
+      NEXTAUTH_URL: ${NEXTAUTH_URL:?Set NEXTAUTH_URL to the public frontend URL, e.g. https://app.example.com}

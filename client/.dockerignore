@@ -1,0 +1,22 @@
+# Keep local dependencies, build output and secrets out of the build context.
+node_modules
+.next
+out
+build
+npm-debug.log*
+.git
+.gitignore
+Dockerfile
+.dockerignore
+coverage
+*.log
+
+# Secrets: env files are never baked into the image. Build-time public values come from ARGs.
+.env
+.env.*
+!.env.example
+*.pem
+
+# Not needed in the image
+event.drawio
+overview

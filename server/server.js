@@ -1,51 +1,31 @@
+import { assertEnv, PORT } from "./exports.js"
+import { log } from "./utils/log.js"
 
-import { ApolloServer } from 'apollo-server-express';
-import cookieParser from 'cookie-parser';
-import express  from 'express';
-import cors from "cors"
-import {app} from "./Socket.IO.js"
+assertEnv()
+const { createApp } = await import("./app.js")
+const { redis } = await import("./models/index.js")
 
-import Auth from "./routers/auth.js"
-import resolvers from './resolvers/index.js';
-import typeDefs from './schema/index.js';
-import context from "./context.js" 
-import { CLIENT_URL,NODE_ENV } from './exports.js';
-import  graphqlUploadExpress  from 'graphql-upload/graphqlUploadExpress.mjs'
+const { httpServer, close } = await createApp()
 
-async function InitServer(){
-  let server=new ApolloServer({
-    resolvers,
-    typeDefs,
-    context,
-    csrfPrevention:true
+// Counts left over from a previous run would show everyone as online.
+const resetPresence = () => redis.del("onlineUsers").catch(error => log("error", "presence reset failed", { error: error.message }))
+if (redis.isReady) await resetPresence()
+else redis.once("ready", resetPresence)
+
+httpServer.listen(PORT, () => log("info", "server listening", { port: Number(PORT) }))
+
+let stopping = false
+for (const signal of ["SIGINT", "SIGTERM"]) {
+  process.on(signal, () => {
+    if (stopping) return
+    stopping = true
+    log("info", "shutting down", { signal })
+    setTimeout(() => process.exit(1), 10_000).unref()
+    close().then(() => process.exit(0), error => {
+      log("error", "shutdown failed", { error: error.message })
+      process.exit(1)
+    })
   })
-
-  await server.start()
-  
- 
-  app.use(graphqlUploadExpress())
-  app.use(cors({origin:[CLIENT_URL], credentials: true}))
-  app.use(cookieParser())
-  app.use(express.json())
-  
-  app.use("/auth",Auth)
-  server.applyMiddleware({app})
-  
-  app.use("*",(req,res,next)=>{
-      res.status(404).json({message:"this route not found"})
-      next()
-  })
- 
-  app.use((err,req,res,next)=>{
-     if (NODE_ENV=="dev") {
-      return res.status(400).json({stack:err.stack,message:err.message})
-     }else{
-      return res.status(400).json({message:err.message})
-     }
-})
-
- 
 }
 
-InitServer()
-
+process.on("unhandledRejection", error => log("error", "unhandled rejection", { error: error?.message }))

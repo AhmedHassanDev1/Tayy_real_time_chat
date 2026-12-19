@@ -1,21 +1,14 @@
-import { verifyToken } from "./utils/jwt.js"
-let context=({req})=>{
- 
-  let token=req.headers["access-token"]
-  
-  if(token?.length){
-  
-    try {
-      let {_id,name}= verifyToken(token)
-      let user={user_id:_id,name}
-      return user
-      
-   } catch (error) {
-      throw new Error("token is invalid ")
-   }
-  }else{
-    throw new Error("token is not found")
-  }
-}
+import { GraphQLError } from "graphql";
+import { authenticate, tokenFromRequest } from "./utils/session.js";
+import { limit } from "./Services/access.js";
 
-export default context
+const context = async ({ req }) => {
+  const session = await authenticate(tokenFromRequest(req));
+  if (!session) {
+    throw new GraphQLError("authentication required", { extensions: { code: "UNAUTHENTICATED", http: { status: 401 } } });
+  }
+  limit(`api:${session.user_id}`, 600, 60_000);
+  return { user_id: session.user_id, sid: session.sid, ip: req.ip };
+};
+
+export default context;

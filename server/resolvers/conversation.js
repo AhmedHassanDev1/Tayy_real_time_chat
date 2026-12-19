@@ -1,69 +1,17 @@
-import { query, redis } from "../models/index.js"
+import { listConversations, getConversation } from "../Services/chat.js"
+import { createGroup, addMembers, removeMember, setAdmin, renameGroup, leaveGroup, deleteGroup } from "../Services/groups.js"
 
-
-export let conversationQuery={
- async conversations(_,{limit,offset},{user_id}){
-
-      let {rows}=await query(
-        `SELECT * FROM conversations WHERE $1 = ANY(members)
-         ORDER BY "updatedAt" DESC OFFSET $2 LIMIT $3`,
-        [user_id,offset,limit]
-      )
-    return rows
- }
+export const conversationQuery = {
+  conversations: (_, { limit, offset }, { user_id }) => listConversations(user_id, { limit, offset }),
+  conversation: (_, { conversation_id }, { user_id }) => getConversation(user_id, conversation_id)
 }
 
-export let conversationType={
-     async IsOnline({members,type},_,{user_id}){
-       if (type==='conversation') {
-            let userId=members.filter(el=>String(el)!==user_id)
-
-            let isOnline=await redis.hGet('onlineUsers',String(userId[0]))
-            return  !!isOnline
-        }
-     },
-    async members_count({members}){
-         return members?.length
-    } ,
-    async name({name,members,type},_,{user_id}){
-        if (type==='conversation') {
-            let userId=members.filter(el=>String(el)!==user_id)
-            if (type==='conversation') {
-                let {rows:[user]}=await query('SELECT name FROM users WHERE _id=$1',[userId[0]])
-                return user.name
-            }else if (type==='grpup') {
-                return name
-            }
-
-        }
-    },
-    async image({members,type},_,{user_id}){
-        if (type==='conversation') {
-            let userId=members.filter(el=>String(el)!==user_id)
-            if (type==='conversation') {
-                let {rows:[user]}=await query('SELECT image FROM users WHERE _id=$1',[userId[0]])
-                return user.image
-           }
-        }
-    },
-    async members({_id,type},_,{user_id}){
-        if (type=='group') {
-            let {rows}=await query(
-              `SELECT u._id,u.name,u.image FROM users u
-               JOIN conversations c ON u._id = ANY(c.members)
-               WHERE c._id=$1`,
-              [_id]
-            )
-            return rows.filter(el=>String(el._id)!==user_id)
-        }
-        return null
-    },
-    async last_message({_id}){
-        let {rows:[message]}=await query(
-          'SELECT * FROM messages WHERE conversation_id=$1 ORDER BY "createdAt" DESC LIMIT 1',
-          [_id]
-        )
-        return message ?? null
-    }
- }
-
+export const conversationMutation = {
+  create_group: (_, { members, name }, { user_id }) => createGroup(user_id, members, name),
+  add_members: (_, { conversation_id, members }, { user_id }) => addMembers(user_id, conversation_id, members),
+  remove_member: async (_, args, { user_id }) => { await removeMember(user_id, args.conversation_id, args.user_id); return "removed" },
+  set_admin: async (_, args, { user_id }) => { await setAdmin(user_id, args.conversation_id, args.user_id, args.admin); return "updated" },
+  rename_group: (_, { conversation_id, name }, { user_id }) => renameGroup(user_id, conversation_id, name),
+  leave_group: async (_, { conversation_id }, { user_id }) => { await leaveGroup(user_id, conversation_id); return "left" },
+  delete_group: async (_, { conversation_id }, { user_id }) => { await deleteGroup(user_id, conversation_id); return "deleted" }
+}

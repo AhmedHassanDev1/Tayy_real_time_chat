@@ -2,13 +2,8 @@ import JWT from "jsonwebtoken";
 
 import { JWT_SECRET } from "../exports.js";
 
-export let genJwt=(user)=>{
-    let jwt=JWT.sign(user,JWT_SECRET,{expiresIn:"30day"})
-    
-    return jwt
-}
+// Algorithm is pinned on both sides so a token cannot pick its own (e.g. "none").
+export const sign = (payload, expiresInSeconds) =>
+  JWT.sign(payload, JWT_SECRET, { algorithm: "HS256", expiresIn: expiresInSeconds });
 
-export let verifyToken=(token)=>{
-  let jwt=JWT.verify(token,JWT_SECRET)
-   return jwt
- }
+export const verify = token => JWT.verify(token, JWT_SECRET, { algorithms: ["HS256"] });

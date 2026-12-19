@@ -28,7 +28,7 @@ function page() {
           let {_id,name,image}=await LogIn(email,password)
      
           let sign=await signIn("credentials",
-          {name,email,_id,image,redirect:true,callbackUrl:`http://localhost:3000/${chatRoute}`}) 
+          {name,email,_id,image,redirect:true,callbackUrl:chatRoute})
         
       
        } catch (error) {
@@ -57,7 +57,7 @@ function page() {
 
     <div className="space-y-3">
               <input
-                  type="text"
+                  type="password"
                   placeholder='enter password'
                   className='input-form' 
                   {...password}

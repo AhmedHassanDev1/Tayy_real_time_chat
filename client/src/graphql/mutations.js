@@ -19,3 +19,10 @@ export let add_message=gql`
         }
 
 `
+
+export let mark_read=gql`
+        mutation mark_read($conversation_id:ID!,$message_id:ID){
+            mark_read(conversation_id:$conversation_id,message_id:$message_id)
+        }
+
+`

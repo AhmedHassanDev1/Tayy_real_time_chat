@@ -32,9 +32,7 @@ function ConversationContainer() {
     <div className="relative flex gap-2 flex-col  items-center overflow-y-auto  " >
        {NetworkStatus.loading==networkStatus&&<ConversationsLoading/>}
         {data?.conversations.map(el=>{
-            return <>
-                   {el.type==='conversation'&& <ConversationCard info={el} /> }
-                   </>
+            return (el.type==='conversation'||el.type==='group')&& <ConversationCard key={el._id} info={el} />
           })}
         {!data?.conversations.length&&!loading&&<NotFoundConversations/>}  
        {NetworkStatus.fetchMore==networkStatus&&<Loading w={35} h={35}/>} 

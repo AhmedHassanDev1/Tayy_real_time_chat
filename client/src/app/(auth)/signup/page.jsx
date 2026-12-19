@@ -79,7 +79,7 @@ function page() {
 
 <div className="space-y-3">
           <input
-              type="text"
+              type="password"
               placeholder='enter password'
               className='input-form' 
               {...password}
@@ -89,7 +89,7 @@ function page() {
 
          <div className="space-y-3">
           <input
-              type="text"
+              type="password"
               placeholder='Confirm password'
               className='input-form' 
               {...Confirm_password}

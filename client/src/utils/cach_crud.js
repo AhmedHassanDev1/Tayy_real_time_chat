@@ -27,7 +27,7 @@ export let deleteMessage=(message_id)=>{
 export let addMessage=(newMessage)=>{
   let messages=getMessages()
   let data={
-    messages:[...messages,newMessage]
+    messages:[...(messages||[]),newMessage]
   }
   client.writeQuery({
     query:messageQuery,

@@ -26,7 +26,6 @@ export const {
 } = process.env
 
 export const PORT = process.env.PORT || 8000
-export const REDIS_URL = process.env.REDIS_URL || "redis://127.0.0.1:6379"
 export const IS_PROD = NODE_ENV === "production"
 export const LOCAL_PATH_UPLOAD_FILES = process.env.LOCAL_PATH_UPLOAD_FILES || tmpdir() + sep
 

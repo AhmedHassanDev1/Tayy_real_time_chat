@@ -1,0 +1,24 @@
+{
+  "name": "tayy-showcase",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Remotion source for the Tayy product showcase video, plus the scripts that capture the real app.",
+  "scripts": {
+    "audio": "node scripts/make-audio.mjs",
+    "studio": "remotion studio src/index.jsx",
+    "render": "remotion render src/index.jsx Showcase out/tayy-showcase.mp4 --codec=h264 --crf=16 --pixel-format=yuv420p",
+    "thumbnail": "remotion still src/index.jsx Thumbnail out/thumbnail.png"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.551",
+    "@remotion/google-fonts": "^4.0.551",
+    "@remotion/shapes": "^4.0.551",
+    "@remotion/transitions": "^4.0.551",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.551"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.1"
+  }
+}

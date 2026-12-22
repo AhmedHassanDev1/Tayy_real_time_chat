@@ -48,3 +48,7 @@ node_modules/
 /video/scripts/demo-state.json
 /video/scripts/*.log
 /video/scripts/state.json
+/video/scripts/state-*.json
+/video/scripts/frames/
+/video/public/clips/
+/video/public/audio/

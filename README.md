@@ -1,225 +1,206 @@
-# 💬 Tayy
+<div align="center">
 
-A real-time messaging web application inspired by modern chat platforms, built to demonstrate full-stack development skills including authentication, real-time communication, and responsive UI design.
+<img src="client/public/tayy-mark.png" alt="Tayy logo" width="96" />
 
-## 📸 Preview
+# Tayy
 
-| Chat (English, LTR) | Chat (Arabic, RTL) |
-|---|---|
-| ![Chat](./client/public/shots/1-desktop-chat.png) | ![Arabic chat](./client/public/shots/2-desktop-arabic.png) |
+**An independent real-time messaging platform, built end to end.**
+Chat, voice notes, video messages, one-to-one voice and video calls, and groups, in English and Arabic.
 
-| Mobile list | Mobile chat |
-|---|---|
-| ![Mobile list](./client/public/shots/3-mobile-list.png) | ![Mobile chat](./client/public/shots/4-mobile-chat.png) |
+[![Watch the showcase](docs/video/thumbnail.png)](docs/video/tayy-showcase.mp4)
 
-Call, menu and information-panel screenshots from the acceptance run are in [docs/acceptance/screens](docs/acceptance/screens).
+<sub>Showcase video, 1080p 60 fps. Every scene is a recording of the running application.</sub>
 
-## 🧠 Features
-🔐 Sign up, log in, revocable sessions
-💬 Real-time text, photos and voice messages, typing, delivered / read receipts
-✏️ Edit, reply, forward, copy, unsend (for me / for everyone)
-📌 Pin, mute, archive, mark unread, delete chats; message and people search
-👥 Groups with admins, add / remove / rename / leave; block users
-🟢 Presence, with a "hide my online status" privacy switch
-🔔 Browser notifications (muted chats stay quiet)
-📞 One-to-one voice and video calls (WebRTC), incoming-call UI, missed calls, call history, reconnection
-🌍 English / Arabic (RTL), responsive desktop and mobile
-
-## 🛠️ Tech Stack
-## Frontend
-- Next.js 15 (App Router) and React 19
-- Apollo Client (GraphQL)
-- NextAuth.js (session bridge to the server's cookie auth)
-- Hand-written CSS (a dark, flat design system; English LTR and Arabic RTL)
-- Socket.IO Client and the browser's WebRTC API
-
-## Backend
-- Node.js 20+ (the Docker image uses Node 22)
-- Express with Apollo Server (GraphQL) and Socket.IO
-- PostgreSQL (`pg`), with plain SQL migrations in `server/db/migrations/`
-- Redis for presence (online users)
-- JWT in an httpOnly cookie, bcrypt password hashing
-- Cloudinary for uploads
-
-## 🏗️ Architecture
-
-```
-Browser (Next.js 15 / React 19)
-  ├─ GraphQL over HTTPS ──────┐   queries and mutations, cookie auth, multipart uploads
-  ├─ REST /auth ──────────────┤   sign up, log in, log out, session check
-  ├─ Socket.IO ───────────────┤   live events and call signalling
-  └─ WebRTC (peer to peer) ─── other browser      audio and video never touch the server
-                              ▼
-        Node server (Express, Apollo Server 5, Socket.IO)
-          ├─ PostgreSQL (Neon)   source of truth: users, sessions, conversations, messages, calls
-          ├─ Redis               presence (who is online)
-          └─ Cloudinary          images, voice notes, video
-```
-
-- **Auth:** a JWT in an httpOnly cookie names a row in `sessions`; deleting the row revokes it for HTTP and sockets. NextAuth only bridges that cookie to the Next.js session.
-- **Real time:** a socket joins only its own `user:<id>` room. Clients cannot send messages through sockets; the server emits after the database commit, so a client never sees something that was not saved.
-- **State:** `conversation_members` holds each person's role, read/delivered watermarks and private state (pinned, archived, muted, unread, hidden). `messages.seq` is a global ordering used for receipts and recovery after a reconnect.
-- **Calls:** one `calls` row per attempt. The server authorizes (membership, blocks, busy), relays SDP and ICE, times out ringing at 45 s, and writes the history message. Details in [docs/CALLS_CONTRACT.md](docs/CALLS_CONTRACT.md).
-- **Where to look:** `server/Services/` (rules), `server/schema/` and `server/resolvers/` (GraphQL), `server/Socket.IO.js`, `client/src/components/chat/`, `client/src/utils/call.js` (WebRTC engine).
-
-## ⚠️ Known limitations
-
-These are accepted for this portfolio project.
-
-- **No TURN server.** Calls use public STUN only. Two people behind symmetric NATs or strict firewalls cannot connect and see "Call failed". Fix: run coturn and set `NEXT_PUBLIC_ICE_SERVERS`.
-- **Single server instance.** Rate limits, socket rooms and call timers (ring timeout, reconnect grace) are in memory.
-- A callee who reconnects while a call is still ringing does not get the offer again.
-- The Archived tab and message search cover the first 50 chats loaded.
-- Deleting a chat in one browser tab does not clear another open tab's cache until it refreshes.
-- Real packet loss during a call (ICE restart) was tested by forcing the code path, not by degrading a real network.
-- Verified on Postgres 17 locally and 18 on Neon.
-
-Test and acceptance evidence: [docs/acceptance/FUNCTIONAL_CLOSURE.md](docs/acceptance/FUNCTIONAL_CLOSURE.md) and [docs/acceptance/DEPLOYMENT_CLOSURE.md](docs/acceptance/DEPLOYMENT_CLOSURE.md).
-
-## 🧠 What I Learned
-- Building real-time systems with Socket.io
-- Handling authentication securely with JWT
-- Structuring scalable full-stack applications
-- Managing state in real-time UI
+</div>
 
 ---
 
-## 🚀 Local development
+## Overview
 
-Requirements: Node.js 22, Docker (for Postgres and Redis).
+Tayy is a full-stack messenger written from scratch: a Next.js client, a Node.js server with a GraphQL API and Socket.IO, PostgreSQL for the source of truth, in-memory presence, and WebRTC for calls.
+
+It is built to show engineering depth rather than a feature checklist:
+
+- **Real time that cannot lie.** The server emits an event only after the database commit, so a client never sees a message that was not saved.
+- **Authorization on every path.** Conversation membership, blocks and call state are enforced in the service layer, with negative tests for each (an outsider cannot read, pin, edit, forward or call into a conversation they are not part of).
+- **Peer-to-peer calls.** Audio and video never touch the server. The server authorizes, relays signalling, times out ringing and writes call history.
+- **Two languages.** Full English and Arabic interface with right-to-left layout.
+
+## Screenshots
+
+### Chat
+
+| Conversations | Group chat |
+|---|---|
+| ![Chat list](docs/screenshots/desktop/05-chat-list.png) | ![Group conversation](docs/screenshots/desktop/06-group-conversation.png) |
+
+| Live typing | Photo stacks |
+|---|---|
+| ![Live typing indicator](docs/screenshots/desktop/09-live-typing.png) | ![Photo stack](docs/screenshots/desktop/10-photo-stack-expanded.png) |
+
+| Full-screen photo viewer | Message actions |
+|---|---|
+| ![Photo viewer](docs/screenshots/desktop/11-photo-viewer.png) | ![Message actions](docs/screenshots/desktop/12-message-actions.png) |
+
+### Voice and video messages
+
+| Voice message | Recording in the composer | Video message |
+|---|---|---|
+| ![Voice message playing](docs/screenshots/desktop/21-voice-message-playing.png) | ![Voice recording](docs/screenshots/desktop/22-voice-recording.png) | ![Video message](docs/screenshots/desktop/20-video-message.png) |
+
+### Voice and video calls
+
+Two real browsers, a real WebRTC connection (the camera is a stand-in feed for the demo).
+
+| Incoming voice call | Voice call | Video call | Call in history |
+|---|---|---|---|
+| ![Incoming voice call](docs/screenshots/desktop/23-incoming-voice-call.png) | ![Voice call active](docs/screenshots/desktop/25-voice-call-active.png) | ![Video call](docs/screenshots/desktop/27-video-call-active.png) | ![Call in history](docs/screenshots/desktop/29-call-in-history.png) |
+
+### Groups
+
+| Create a group | Members and admins | Add members |
+|---|---|---|
+| ![Create group](docs/screenshots/desktop/30-group-create.png) | ![Group members](docs/screenshots/desktop/32-group-members-admin.png) | ![Add members](docs/screenshots/desktop/33-group-add-members.png) |
+
+### Arabic (RTL) and search
+
+| Arabic conversation | Arabic interface | Search |
+|---|---|---|
+| ![Arabic conversation](docs/screenshots/desktop/13-arabic-conversation.png) | ![Arabic interface](docs/screenshots/desktop/19-arabic-interface.png) | ![Search](docs/screenshots/desktop/14-search.png) |
+
+### Mobile
+
+| Chats | Group | Voice message | Voice recording | Video message |
+|---|---|---|---|---|
+| <img src="docs/screenshots/mobile/03-chat-list.png" width="170" /> | <img src="docs/screenshots/mobile/04-group-conversation.png" width="170" /> | <img src="docs/screenshots/mobile/11-voice-message.png" width="170" /> | <img src="docs/screenshots/mobile/12-voice-recording.png" width="170" /> | <img src="docs/screenshots/mobile/13-video-message.png" width="170" /> |
+
+### Landing and sign-in
+
+| Landing | Features | Sign in |
+|---|---|---|
+| ![Landing](docs/screenshots/desktop/01-landing-hero.png) | ![Features](docs/screenshots/desktop/02-landing-features.png) | ![Login](docs/screenshots/desktop/03-login.png) |
+
+The full set, with the loader frames, is in [`docs/screenshots`](docs/screenshots).
+
+## Features
+
+| Area | What it does |
+|---|---|
+| **Messaging** | Real-time text, typing indicators, delivered and read receipts, replies, edit, forward, copy, unsend for me or for everyone |
+| **Media** | Photos with stacks and a full-screen viewer, voice messages with waveform, video messages |
+| **Recording** | Voice recording in the composer with preview, discard and send |
+| **Calls** | One-to-one voice and video over WebRTC, incoming-call screen, mute and camera toggles, missed calls, call history, call back, reconnection with ICE restart |
+| **Groups** | Create, add and remove members, admins, rename, leave |
+| **Chat management** | Pin, mute, archive, mark unread, delete; message and people search |
+| **Privacy** | Block users, hide online status |
+| **Accounts** | Sign up, log in, revocable sessions |
+| **Interface** | English and Arabic (RTL), responsive desktop and mobile, a rope-shaped logo loader |
+
+## Tech stack
+
+| Layer | Technology |
+|---|---|
+| Client | Next.js (App Router), React 19, Apollo Client, NextAuth session bridge, hand-written CSS design system |
+| Real time | Socket.IO for events and call signalling, WebRTC for media |
+| API | Node.js 22, Express, Apollo Server 5 (GraphQL), REST for `/auth` |
+| Data | PostgreSQL with plain SQL migrations; presence (who is online) is held in server memory |
+| Storage | Cloudinary for images, voice notes and video |
+| Security | JWT in an httpOnly cookie that names a revocable session row, bcrypt (cost 12), rate limits, authorization in the service layer |
+| Quality | Node test runner: 142 server tests and 14 end-to-end call checks, recorded in [`docs/acceptance`](docs/acceptance) |
+| Showcase | Remotion, Playwright (see [`video/`](video)) |
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph Browser["Browser · Next.js + React"]
+    UI[Chat UI]
+    RTC[WebRTC engine]
+  end
+  subgraph Server["Node server · Express"]
+    GQL[Apollo GraphQL /graphql]
+    AUTH[REST /auth]
+    IO[Socket.IO]
+    SVC[Service layer · rules and authorization]
+  end
+  UI -- "queries, mutations, uploads" --> GQL
+  UI -- "sign up, log in, session" --> AUTH
+  UI <-- "events, typing, call signalling" --> IO
+  GQL --> SVC
+  AUTH --> SVC
+  IO --> SVC
+  SVC --> PG[(PostgreSQL)]
+  SVC --> CL[Cloudinary · media]
+  RTC <-. "audio and video, peer to peer" .-> RTC2[Other browser]
+```
+
+- **Auth.** A JWT in an httpOnly cookie names a row in `sessions`. Deleting the row revokes it for HTTP and sockets.
+- **Real time.** A socket joins only its own `user:<id>` room. Clients cannot send messages over sockets; the server emits after the commit.
+- **State.** `conversation_members` holds each person's role, read and delivered watermarks, and private state (pinned, archived, muted, unread, hidden). `messages.seq` is a global ordering used for receipts and for recovery after a reconnect.
+- **Calls.** One `calls` row per attempt. The server checks membership, blocks and busy state, relays SDP and ICE, times out ringing at 45 s and writes the history message. See [docs/CALLS_CONTRACT.md](docs/CALLS_CONTRACT.md).
+- **Where to look.** `server/Services/` (rules), `server/schema/` and `server/resolvers/` (GraphQL), `server/Socket.IO.js`, `client/src/components/chat/`, `client/src/utils/call.js` (WebRTC engine).
+
+## Getting started
+
+Requirements: Node.js 22 and Docker (for Postgres).
 
 ```bash
-# 1. Clone and create the env files (fill in JWT_SECRET; Cloudinary keys are only needed for uploads)
+# 1. Environment files (set JWT_SECRET; Cloudinary keys are only needed for uploads)
 cp server/.env.example server/.env
 cp client/.env.example client/.env.local
 
-# 2. Start Postgres and Redis on 127.0.0.1 (ports 5432 and 6379)
+# 2. Postgres on 127.0.0.1 (the compose file may also start a Redis container the server no longer needs)
 docker compose -f docker-compose.dev.yml up -d
 
-# 3. Backend: install, migrate, run with reload
+# 3. Server: install, migrate, run
 cd server
 npm ci
 npm run db:migrate
 npm run dev
 
-# 4. Frontend, in a second terminal
+# 4. Client, in a second terminal
 cd client
 npm ci
 npm run dev
 ```
 
-Open http://localhost:3000.
-
-Hosted Postgres (for example Neon) works the same way: set `DATABASE_URL` to the pooled string and `DATABASE_URL_UNPOOLED` to the direct string.
-
-### Tests
-
-Tests use their own Postgres and Redis, on fixed ports so they never touch your dev data. Start both containers before `npm test`:
+Open <http://localhost:3000>. Browsers need HTTPS or `localhost` for camera and microphone access.
 
 ```bash
-docker run -d --name messenger-test-pg -e POSTGRES_PASSWORD=test -e POSTGRES_DB=messenger_test -p 127.0.0.1:55611:5432 postgres:17-alpine
-docker run -d --name messenger-test-redis -p 127.0.0.1:55612:6379 redis:7-alpine
-
-cd server
-npm test
-```
-
-The frontend's tests need no services (Node 22.15+): `cd client && npm test`.
-
-### Calls (WebRTC)
-
-Media is peer to peer; the server only relays signalling over the existing Socket.IO connection (contract: [docs/CALLS_CONTRACT.md](docs/CALLS_CONTRACT.md)). Browsers need **HTTPS** (or `localhost`) for camera and microphone access.
-
-By default calls use one public STUN server, which works for most home and office networks. Users behind symmetric NATs or strict firewalls need a **TURN** server (for example coturn): set `NEXT_PUBLIC_ICE_SERVERS` (a JSON array of `RTCIceServer`) at client build time. Docker: `NEXT_PUBLIC_ICE_SERVERS` in `docker-compose.yml`, `PUBLIC_ICE_SERVERS` with the production override. Without TURN, such pairs will see "Call failed".
-
-### Checks
-
-```bash
-cd server && npm run lint && npm test     # lint fails on duplicate object keys
+cd server && npm run lint && npm test       # server tests need their own Postgres, see docs/DEPLOYMENT.md
 cd client && npm run lint && npm test && npm run build
 ```
 
-## 🐳 Docker deployment
+Docker, production, upgrade and reverse-proxy notes: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
-Images: `server/Dockerfile` (Node 22 Alpine, non-root `node` user, `/health` healthcheck, port 8000) and `client/Dockerfile` (multi-stage Next.js build, port 3000).
+## The showcase video
 
-`docker-compose.yml` runs the full stack: Postgres 17, Redis 7, a one-off `migrate` service (the server starts only after it succeeds), the server and the client. Create a `.env` file in the repository root (it is git-ignored) with:
+[`video/`](video) holds the editable Remotion project and the capture scripts.
 
-```env
-POSTGRES_PASSWORD=...          # no default; use a URL-safe value
-JWT_SECRET=...                 # 32+ characters
-CLOUD_NAME=...
-CLOUD_API_KEY=...
-CLOUD_API_SECRET=...
-NEXTAUTH_SECRET=...            # openssl rand -base64 32
-```
-
-Local, production-like run (browser on `localhost`):
+- **Footage is real.** Playwright drives the running app (headless Chrome) against a seeded demo database, recording the page frame by frame together with the real mouse path. Remotion then draws the cursor, click ripples and the automatic zoom from that recorded path.
+- **Calls are two browsers.** A caller and a callee run at once and connect over real WebRTC.
+- **Demo data is synthetic.** Names, photos (picsum.photos), the voice note (synthesised) and the camera feed are stand-ins. The demo runs against a throwaway Docker Postgres, never a real database.
+- **Frame rate.** The final file is 1080p at 60 fps. Headless screen capture delivers roughly 20 to 50 frames per second, so app footage is resampled to 60 and the cursor and camera motion are what run at a true 60.
 
 ```bash
-docker compose -f docker-compose.yml up -d --build
+cd video
+npm install
+npm run audio        # synthesises the soundtrack into public/audio (not committed)
+npm run studio       # edit
+npm run render       # out/tayy-showcase.mp4 (1920x1080, 60 fps)
+npm run thumbnail    # out/thumbnail.png
 ```
 
-Production (behind a reverse proxy, with public URLs):
+To re-capture the footage, start the demo stack described in [`video/scripts`](video/scripts) (`env.sh`, `client-env.sh`, `seed.mjs`, `bots.mjs`, `reset.sh`) and run the `clips-*.mjs` scripts.
 
-```bash
-docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
-```
+## Known limitations
 
-The production override additionally requires `CLIENT_URL`, `NEXTAUTH_URL`, `PUBLIC_API_URL`, `PUBLIC_AUTH_URL` and `PUBLIC_SOCKET_IO_URL`. Set `COOKIE_DOMAIN` (for example `.example.com`) when the frontend and API are sibling subdomains. The server container and client container bind to `127.0.0.1` only; postgres and redis publish no ports.
+These are accepted for this portfolio project.
 
-Notes:
-- `NEXT_PUBLIC_*` URLs are baked into the client bundle at build time. Changing them means rebuilding the client image.
-- Uploads go to Cloudinary, so no persistent volume is needed for files.
-- The server must run as a **single instance**: rate limits and socket rooms are held in memory.
-- The server image runs `node db/migrate.js` only as the compose `migrate` step. Do not run more than one server replica.
+- **No TURN server.** Calls use public STUN only, so two people behind symmetric NATs or strict firewalls see "Call failed". Run coturn and set `NEXT_PUBLIC_ICE_SERVERS` to fix it.
+- **Single server instance.** Rate limits, presence, socket rooms and call timers live in memory.
+- A callee who reconnects while a call is still ringing does not get the offer again.
+- The Archived tab and message search cover the first 50 chats loaded.
+- Real packet loss during a call (ICE restart) was tested by forcing the code path, not by degrading a real network.
 
-### Upgrading an existing database
-
-Moving from the earlier MongoDB version is a breaking change. Users must log in again.
-
-1. Take a backup of the database (on Neon: `neon branches create --name backup-<date> --parent <production branch>`, an instant copy-on-write snapshot).
-2. Run migrations **before** starting the new server:
-   ```bash
-   cd server
-   DATABASE_URL_UNPOOLED=... npm run db:migrate
-   ```
-   With the compose stack, the `migrate` service does this automatically before the server starts.
-3. Start the new server and client.
-
-The latest migration, `003_functional_completion.sql`, is additive (new columns, the `calls` table); nothing is dropped. It must be applied before the new server starts, because the server now selects the new columns.
-
-Migrations are idempotent and tracked in the `schema_migrations` table, so re-running them is safe.
-
-**Rollback.** Migration 003 only adds columns and a table, and the previous server code ignores them, so the safe rollback is to redeploy the previous server build and leave the schema as it is. Restoring the data to the backup (`neon branches restore <production> backup-<date>`) discards everything written since the backup, so use it only if the data itself is damaged.
-
-### Reverse proxy (nginx example)
-
-```nginx
-server {
-    listen 443 ssl;
-    server_name api.example.com;
-    # ssl_certificate / ssl_certificate_key ...
-
-    client_max_body_size 110m;   # headroom above the server's upload limits (MAX_FILE_BYTES x MAX_FILES in server/utils/uploads.js)
-
-    location / {
-        proxy_pass http://127.0.0.1:8000;
-        proxy_http_version 1.1;
-        proxy_set_header Upgrade $http_upgrade;          # WebSocket (Socket.IO)
-        proxy_set_header Connection "upgrade";
-        proxy_set_header Host $host;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-    }
-}
-```
-
-Set `TRUST_PROXY=1` for one proxy hop so rate limits see real client IPs. The frontend (`app.example.com` → `127.0.0.1:3000`) gets the same TLS and header setup, without the upload size limit.
-
-## 🔌 API overview
-
-- **GraphQL** at `/graphql`. Queries and mutations are defined in `server/schema/index.js`. Requests use cookie authentication, and multipart uploads are accepted only from authenticated users.
-- **REST auth** at `/auth`: `POST /signup`, `POST /login`, `DELETE /logout`, `GET /me`.
-- **Socket.IO** events are wired in `server/Socket.IO.js` (for example `typing`, `mark-read`, `message-delivered`, `delete-message`).
-- **Health**: `GET /health` (liveness), `GET /ready` (checks Postgres and Redis).
+Evidence: [FUNCTIONAL_CLOSURE](docs/acceptance/FUNCTIONAL_CLOSURE.md), [DEPLOYMENT_CLOSURE](docs/acceptance/DEPLOYMENT_CLOSURE.md).

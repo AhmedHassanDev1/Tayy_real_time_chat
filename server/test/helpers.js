@@ -1,12 +1,11 @@
 // Shared harness. Import this before anything from the app: it fixes the environment first.
 const DB = process.env.TEST_DATABASE_URL || "postgres://postgres:test@127.0.0.1:55611/messenger_test"
-const REDIS = process.env.TEST_REDIS_URL || "redis://127.0.0.1:55612"
 if (!["127.0.0.1", "localhost"].includes(new URL(DB).hostname)) throw new Error("tests only run against a local database")
 
 export const ORIGIN = "http://client.test"
 // dotenv never overrides these, so server/.env (real database, real Cloudinary) is not used.
 Object.assign(process.env, {
-  DATABASE_URL: DB, DATABASE_URL_UNPOOLED: DB, REDIS_URL: REDIS, CLIENT_URL: ORIGIN,
+  DATABASE_URL: DB, DATABASE_URL_UNPOOLED: DB, CLIENT_URL: ORIGIN,
   JWT_SECRET: "test-secret-test-secret-test-secret-1234", NODE_ENV: "test", COOKIE_DOMAIN: "", TRUST_PROXY: "",
   CLOUD_NAME: "testcloud", CLOUD_API_KEY: "test-key", CLOUD_API_SECRET: "test-secret"
 })

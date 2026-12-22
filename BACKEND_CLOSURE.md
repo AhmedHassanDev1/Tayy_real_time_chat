@@ -1,6 +1,6 @@
 # Backend closure report
 
-Date: 2026-12-19 · Branch: `backend-closure` · Nothing was pushed or deployed. The owner's Neon database and `.env` files were not modified.
+Date: 2026-12-19 · Branch: `backend-closure`, merged into `master` locally on 2026-12-22 · Nothing was pushed or deployed. `.env` files were not modified.
 
 ## Verdict: HOLD
 
@@ -83,7 +83,7 @@ Functional repairs: logout no longer hangs; history shows the newest messages pa
 - `messages.seq` (backfilled by creation time), `client_id` (unique per sender), `deleted_at`.
 - `conversations.direct_key`, unique, one direct conversation per pair. For existing duplicates only the oldest gets the key.
 
-Tested on Postgres 17 with synthetic legacy data (8 tests). **Not applied to Neon, and not rehearsed on a copy of real data.** A duplicate email differing only in case would stop the unique index; take a Neon branch first and run the migration there.
+Tested on Postgres 17 with synthetic legacy data (8 tests). **Applied to the owner's Neon database on 2026-12-22** at the owner's request. Before it, a read-only check found that database empty (0 users, 0 conversations, 0 messages, no duplicate emails), so there was no data to migrate; afterwards the new tables exist and `schema_migrations` lists `002_backend_closure.sql`. Neon runs Postgres 18; the tests ran on 17. The migration has not been exercised on a database that already holds legacy data other than through the synthetic test.
 
 ## 6. Reliability
 

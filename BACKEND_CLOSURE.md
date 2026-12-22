@@ -4,11 +4,10 @@ Date: 2026-12-19 · Branch: `backend-closure` · Nothing was pushed or deployed.
 
 ## Verdict: HOLD
 
-All workflows pass against isolated Postgres and Redis. Two essential checks could not be completed here:
+All workflows pass against isolated Postgres and Redis. One essential check could not be completed here:
 
 | Blocker | Evidence | Smallest next action |
 |---|---|---|
-| The fix that purges deleted attachments from Cloudinary's CDN is not confirmed against the real service. | A real upload and delete removed the file from the account, but its public URL still returned 200. The delete call now sends `invalidate: true` (unit tested only). | Upload and delete one more test image, then confirm the URL stops serving (the purge can take a few minutes). |
 | The repository Dockerfiles were never built as written. | `npm ci` inside containers fails on this machine with `UNABLE_TO_VERIFY_LEAF_SIGNATURE` (TLS interception). Images were built from dependencies fetched on the host, with scratch Dockerfiles. | Run `docker compose build` on a network without TLS interception, or in CI. |
 
 No known critical or high exploitable vulnerability remains in the runtime code or runtime dependencies.
@@ -50,7 +49,7 @@ No known critical or high exploitable vulnerability remains in the runtime code 
 | Typing indicator | Absent (empty stub) | Verified | API only |
 | Delivered / read receipts | Absent | Verified | API only (client sends them, shows none) |
 | Attachments: validation, limits, cleanup | Defective | Verified with stubbed storage | Yes |
-| Attachments: real storage | Unknown | Image upload and account delete verified; **CDN purge unconfirmed** (blocker); audio and video not tried | Yes |
+| Attachments: real storage | Unknown | Verified for images on real Cloudinary (upload, delete, URL stops serving); audio and video not tried | Yes |
 | User search and privacy | Partial | Verified | Yes |
 | Block and unblock | Absent | Verified | API only |
 | Push or browser notifications | Absent | Out of scope | No |
@@ -129,7 +128,7 @@ Test names and totals from the final run, made after the last code change: [docs
 | Logout | Session deleted, `/chat` redirects |
 | Notifications | Not supported |
 
-**Real Cloudinary** (one 1x1 PNG through `utils/uploads.js`, then deleted): upload succeeded, URL returned 200 `image/png`, the asset was gone from the account after delete, the same URL still returned 200 from cache. This led to the `invalidate` fix. Not run through the UI.
+**Real Cloudinary** (one 1x1 PNG through `utils/uploads.js`, then deleted): upload succeeded, URL returned 200 `image/png`, the asset was gone from the account after delete, the same URL still returned 200 from cache. This led to the `invalidate` fix. A second real run after the fix: upload and delete again, and the public URL returned 404 within 15 seconds. Not run through the UI.
 
 **Timing** (one machine, in-process server, Postgres and Redis in Docker, other work running; indicative only, numbers varied about 2x between runs):
 

@@ -1,116 +1,60 @@
 "use client"
-import { useForm  } from 'react-hook-form'
+import { useForm } from "react-hook-form"
+import { SignUp } from "@/utils/auth"
+import { useState } from "react"
+import { useRouter } from "next/navigation"
+import { LogInRoute } from "@/constants/router"
+import Link from "next/link"
+import Field from "@/components/auth/Field"
+import { T, rules } from "@/components/auth/i18n"
+import { useLang } from "@/utils/lang"
 
-import { SignUp } from '@/utils/auth'
+function Page() {
+  const [lang] = useLang()
+  const t = T[lang]
+  const { getValues, register, handleSubmit, formState: { errors } } = useForm()
+  const r = rules(t.e, getValues)
+  const router = useRouter()
+  const [formError, setFormError] = useState("")
+  const [loading, setLoading] = useState(false)
+  const [done, setDone] = useState(false)
 
-import { useState } from 'react'
-
-import { useRouter } from 'next/navigation'
-
-import { LogInRoute } from '@/constants/router'
-
-import cls from 'classnames'
-
-import { Input_validation_fullname,
-         Input_validation_email,
-         Input_validation_password
- } from '@/utils/Input_validation'
-import Link from 'next/link'
-
-function page() {
-  let { getValues , register, handleSubmit, formState: { errors }}=useForm() 
-
-  let router=useRouter()
-  
-  let [formError,setFormError]=useState("")
-  let [loading,setLoading]=useState(false)
-  let submit=async(data)=>{
-       try {
-         
-         setLoading(true)
-         let user=await SignUp(data)
-         router.push("/login")
-         setFormError("")
-        } catch (error) {
-          setFormError(error?.message)
-        }finally{
-          setLoading(false)
-
-       }
-  }
-  let Full_name=register("full_name",Input_validation_fullname)
-  let Email=register("email",Input_validation_email)
-  let password=register("password",Input_validation_password)
-  let Confirm_password=register("confirm_password",{
-    validate(value){
-      return getValues("password")===value || "Passwords do not match"
+  const submit = async data => {
+    try {
+      setLoading(true); setFormError("")
+      await SignUp(data)
+      setDone(true)
+      setTimeout(() => router.push(LogInRoute), 1400)
+    } catch (error) {
+      setFormError(error?.message || "")
+      setLoading(false)
     }
-  })
+  }
+
+  if (done) return (
+    <div className="a-done" role="status">
+      <svg viewBox="0 0 24 24" className="a-tick" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="var(--b1)" /><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="var(--on-b)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      <h1 className="a-h">{t.successTitle}</h1>
+      <p className="a-sub">{t.successSub}</p>
+    </div>
+  )
 
   return (
     <>
-      <h1 className=' text-xl'>create new account</h1>
-      <form  
-          onSubmit={handleSubmit(submit)}
-          className="form">
-{/* full name input */}
-         <div className="space-y-3">
-          <input
-              type="text"
-              placeholder='full name'
-              className='input-form' 
-              {...Full_name}
-              />
-            <span className="input-error">{errors?.full_name?.message}</span>  
-         </div>
-
-{/* email input */}
-
-         <div className="space-y-3">
-          <input
-              type="text"
-              placeholder='enter your email'
-              className='input-form' 
-              {...Email}
-              />
-            <span className="input-error">{errors?.email?.message}</span>  
-         </div>
-{/* email password */}
-
-<div className="space-y-3">
-          <input
-              type="password"
-              placeholder='enter password'
-              className='input-form' 
-              {...password}
-              />
-            <span className="input-error">{errors?.password?.message}</span>  
-         </div>
-
-         <div className="space-y-3">
-          <input
-              type="password"
-              placeholder='Confirm password'
-              className='input-form' 
-              {...Confirm_password}
-              />
-            <span className="input-error">{errors?.confirm_password?.message}</span>  
-         </div>
-       {/* form error */}
-         <div className="input-error pl-2 bg-red-200 border-solid border-l-4 border-l-red-700">{formError}</div> 
-         {/* submit form */}
-       <button
-          disabled={loading}
-          type="submit"
-          className={cls({'submit' :true},{" opacity-75":loading})}
-         >
-          {loading?"loading...":"submit"}
-          
-       </button>
-     <Link href={LogInRoute} className=' text-center text-sky-500'>i have already account </Link>
+      <h1 className="a-h">{t.signupTitle}</h1>
+      <p className="a-sub">{t.signupSub}</p>
+      <form className="a-form" onSubmit={handleSubmit(submit)} noValidate>
+        <Field label={t.fullName} autoComplete="name" reg={register("full_name", r.full_name)} error={errors.full_name?.message} />
+        <Field label={t.email} type="email" ltr autoComplete="email" reg={register("email", r.email)} error={errors.email?.message} />
+        <Field label={t.password} type="password" autoComplete="new-password" toggle={t} reg={register("password", r.password)} error={errors.password?.message} />
+        <Field label={t.confirm} type="password" autoComplete="new-password" toggle={t} reg={register("confirm_password", r.confirm_password)} error={errors.confirm_password?.message} />
+        {formError && <div className="a-form-err" role="alert">{formError}</div>}
+        <button className="a-btn" type="submit" disabled={loading}>
+          {loading && <span className="a-spin" aria-hidden="true" />}{loading ? t.signingUp : t.signup}
+        </button>
       </form>
+      <p className="a-alt">{t.haveAccount} <Link href={LogInRoute}>{t.toLogin}</Link></p>
     </>
   )
 }
-
-export default page
+export default Page

@@ -1,0 +1,53 @@
+/* Message actions, conversation state, search, privacy. Owner: client-messages agent. Use the tokens from chat.css. */
+
+/* ---------- reply quote, forwarded tag, edited tag ---------- */
+.fwd { flex: 0 0 100%; display: inline-flex; align-items: center; gap: 5px; margin-bottom: 3px; font-size: 12.5px; font-weight: 500; font-style: italic; color: var(--muted) }
+.fwd .ic { width: 14px; height: 14px }
+.msg.out .fwd { color: var(--on-out-2) }
+.quote { flex: 0 0 100%; display: grid; gap: 1px; min-width: 0; margin: 0 0 6px; padding: 5px 10px; border-radius: 12px; border-inline-start: 3px solid var(--b1); background: color-mix(in srgb, var(--ink) 7%, transparent); text-align: start; color: inherit; cursor: pointer }
+.quote b { font-size: 13px; font-weight: 600; color: var(--brand-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.quote span { font-size: 13.5px; line-height: 1.35; color: var(--muted); display: flex; align-items: center; gap: 4px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.quote .ic { width: 14px; height: 14px; flex: none }
+.msg.out .quote { background: #00000026; border-inline-start-color: var(--on-out) }
+.msg.out .quote b { color: var(--on-out) } .msg.out .quote span { color: var(--on-out-2) }
+.stackb > .quote, .stackb > .fwd { justify-self: stretch; padding: 5px 10px; background: var(--bubble-in); color: var(--ink) }
+.msg.out .stackb > .quote { background: var(--b1) }
+.stackb > .fwd { flex: none; border-radius: 12px; width: fit-content; margin-bottom: 0 }
+.ed { font-style: italic }
+.msg.hl .bubble { animation: hl 1.4s var(--ease) }
+@keyframes hl { 0%, 35% { box-shadow: 0 0 0 3px var(--b1) } 100% { box-shadow: var(--sh-bubble) } }
+
+/* ---------- call lines in the thread ---------- */
+.msg.call { align-self: center; max-width: 100%; margin-block: 10px 2px }
+.callnote { display: flex; align-items: center; flex-wrap: wrap; justify-content: center; gap: var(--s2); padding: 5px; padding-inline-start: 14px; border-radius: 18px; background: var(--surface-2); color: var(--muted); font-size: 13.5px; font-weight: 500 }
+.callnote .ic { width: 17px; height: 17px; flex: none }
+.callnote time { font-size: 12px }
+.callnote .btn-s { height: 28px; padding: 0 12px; font-size: 12.5px }
+.callnote:not(:has(.btn-s)) { padding: 5px 14px }
+.msg.call.missed .callnote > .ic, .msg.call.missed .callnote > span { color: var(--danger) }
+.row .pv .missed { color: var(--danger) }
+
+/* ---------- composer: reply / edit bar (same family as .chip) ---------- */
+.rbar { display: flex; align-items: center; gap: var(--s2); padding: 6px; padding-inline-start: 12px; border-radius: 16px; background: var(--surface); border-inline-start: 3px solid var(--b1); animation: pop .5s var(--spring); color: var(--brand-text) }
+.rbar > .ic { width: 18px; height: 18px; flex: none }
+.rbar .rt { flex: 1; min-width: 0; display: grid; gap: 1px }
+.rbar .rt b { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.rbar .rt span { color: var(--muted); font-size: 13.5px; display: flex; align-items: center; gap: 4px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.rbar .rt span .ic { width: 14px; height: 14px; flex: none }
+.rbar button { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; flex: none; color: var(--muted); transition: background .15s }
+.rbar button:hover { background: color-mix(in srgb, var(--ink) 8%, transparent) }
+.rbar button .ic { width: 16px; height: 16px }
+
+/* ---------- chat rows: state marks, dimmed badge, long-press ---------- */
+.row { -webkit-touch-callout: none }
+.row .mk { display: flex; align-items: center; gap: 6px; color: var(--muted) }
+.row .mk .ic { width: 15px; height: 15px }
+.row .mk .badge.dot { min-width: 12px; width: 12px; height: 12px; padding: 0 }
+.row.muted .badge { background: var(--soft-2); color: var(--muted) }
+.row:disabled { opacity: .4; pointer-events: none }
+
+/* four tabs: tighten so Arabic and English labels still fit */
+.tabs.t4 .tab { gap: 4px; padding-inline: 2px; font-size: 13.5px; min-width: 0 }
+.tabs.t4 .tab b { min-width: 0; padding: 2px 5px; font-size: 11px }
+
+@media (prefers-reduced-motion: reduce) { .msg.hl .bubble, .rbar { animation: none } .msg.hl .bubble { box-shadow: 0 0 0 3px var(--b1) } }

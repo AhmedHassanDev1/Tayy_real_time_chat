@@ -1,202 +1,64 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-
-@layer components{
-  
-    /* forms & inputs & buttons */
-  .form{
-    @apply w-full max-w-64 flex flex-col space-y-3  
-  } 
- .input-form{
-     @apply w-full p-1 rounded-sm overflow-hidden bg-white border-2 border-solid  border-gray-400 text-zinc-600
-  }
-  .input-error{
-    @apply text-red-600 text-[16px]   
-  }
-  .submit{
-    @apply w-36 p-2 font-medium text-xl text-white bg-sky-500 rounded-full self-center 
-  } 
- .icon{
-    @apply flex justify-center items-center w-6 h-6 p-1 text-2xl rounded-full hover:bg-gray-100 cursor-pointer
-  } 
-  .icon-2{
-    @apply text-blue-500 text-xl cursor-pointer
-  }
-  .searchResulteCard{
-    @apply w-full flex items-center gap-2 p-2
-  }
- /* home page  */
-    .home{
-        display: grid;
-        grid-template-columns: repeat(2,1fr);
-        grid-template-rows: min-content 1fr;
-        gap: 1rem;
-        grid-template-areas:"header header" 
-                            "right-section left-section";
-    }
-    .header{
-        grid-area: header;
-    }
-    .right-section{
-       grid-area: right-section;
-       @apply grid place-content-center gap-y-6 
-    }
-    .left-section{
-        grid-area: left-section;
-        @apply relative
-    }
-  /* chat-page */
-   .chat-page{
-      @apply  relative bg-gray-100 h-screen p-4 grid gap-2 grid-cols-[1fr_2fr] lg:grid-cols-[min-content_1fr_2.5fr] items-stretch overflow-hidden 
-    }
-   .aside-bar{
-     @apply p-2 hidden lg:flex flex-col gap-2 
-   }
-  .Conversations{
-     @apply relative min-w-fit  grid grid-rows-[min-content_1fr_min-content] lg:grid-rows-[min-content_1fr] gap-2  
-   }
- 
-    
-   .chat{
-     @apply  grid grid-rows-[min-content_1fr_min-content] gap-2
-   } 
-   .top-bar-chat{
-    @apply flex justify-between p-2 border-solid border-b-zinc-200 border-b-2 shadow-md 
-   } 
-   .content-chat{
-    @apply space-y-6 overflow-y-auto
-   }
-   .bottom-bar-chat{
-   
-    @apply flex gap-2 items-center p-2
-   } 
-   .add-media-container{
-    @apply flex gap-1
-   }
-
-   .send-message-wrapper{
-    @apply flex-1 flex gap-2 items-center p-2  bg-zinc-200 rounded-full
-   }
-   .send-message-input{
-    @apply flex-1 
-   }
-   .message{
-    @apply flex gap-2 w-full cursor-pointer
-   } 
-   .message-sent{
-    @apply justify-end 
-   } 
-   
-   .received-message{
-    @apply justify-end flex-row-reverse 
-   } 
-   .deleted-message{
-    @apply border-solid border-[1px] border-gray-500
-   }
-   .text-content-message{
-      @apply  p-2 shadow-xl text-white font-semibold text-sm
-   }
-  .media-container{
-     @apply  max-w-[600px] w-full items-end
-  }
-  .image-container{
-    @apply   max-w-[600px] h-full flex gap-1  justify-end flex-wrap relative  
-  }
+/* Chat prototype. Black base, flat colour, one accent per theme (obsidian / midnight / forest). Rubik for both scripts.
+   Logical properties everywhere; --x is +1 (LTR) or -1 (RTL) for slide directions. */
+:root {
+  /* theme: obsidian (default) */
+  --d0: #09090a; --d1: #131314; --d2: #1c1c1e; --dh: #2a2a2d;
+  --b1: #e6e0d2; --b2: #e6e0d2; --on-b: #111111; --on-out: #111111; --on-out-2: #111111a6;
+  --pop: #f2b03d; --on-pop: #1b1203; --brand-text: #e6e0d2; --pat: #e6e0d2;
+  --ink: #efede8; --muted: #9c9a94;
+  --surface: var(--d1); --surface-2: var(--d2); --hair: var(--dh); --tint: var(--d0);
+  --soft: var(--d2); --soft-2: #2a2a2d; --bubble-in: var(--d2);
+  --rail: #050506; --rail-ink: #efede8;
+  --online: #3ccf8e; --online-text: #5ddba3; --danger: #ff8a80;
+  --sh-card: 0 0 0 1px var(--dh), 0 18px 40px -20px #000c;
+  --sh-bubble: none;
+  /* initials: flat, slightly muted */
+  --g0: #c9654a; --f0: #fff; --g1: #2f9a92; --f1: #fff; --g2: #c9a03a; --f2: #1f1600;
+  --g3: #4f7bd8; --f3: #fff; --g4: #a8579b; --f4: #fff; --g5: #4d9a64; --f5: #fff;
+  --n0: #ff9b6e; --n1: #5ad1c4; --n2: #f0c14a; --n3: #7aa7ff; --n4: #f48cc0; --n5: #a6d86a;
+  /* motion */
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  --spring: linear(0, 0.054, 0.185, 0.357, 0.538, 0.708, 0.853, 0.967, 1.047, 1.097, 1.122, 1.126, 1.116, 1.098, 1.075, 1.053, 1.032, 1.015, 1.001, 0.992, 0.987, 0.984, 0.984, 0.986, 0.988, 0.991, 0.994, 0.997, 0.999, 1, 1.001, 1.002, 1.002, 1.002, 1.002, 1.001, 1.001, 1.001, 1, 1, 1);
+  --settle: linear(0, 0.065, 0.212, 0.386, 0.555, 0.7, 0.815, 0.901, 0.959, 0.996, 1.017, 1.026, 1.028, 1.026, 1.022, 1.017, 1.012, 1.008, 1.005, 1.003, 1.001, 1, 0.999, 0.999, 0.999, 0.999, 0.999, 1, 1, 1, 1, 1, 1);
+  --grad: var(--b1); --glow: transparent; --blob1: transparent; --blob2: transparent;
+  --x: 1; --lh: 1.45; --head-h: 74px; --rail-w: 76px;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px; --s7: 32px;
+  color-scheme: dark;
 }
-
-@layer base{
-    input,button{
-        @apply outline-none border-none bg-transparent
-    }
-
-    .home > header , .home > section{
-      @apply p-3
-    }
-   
-    .chat-page > section{
-       @apply max-h-full h-full bg-white rounded-lg shadow-xl  overflow-hidden 
-    }
-    .chat-page > section > div{
-      @apply p-2 
-   }
-    .conversationsLoading{
-      @apply w-full min-h-14 relative shadow-md rounded-md bg-gray-50   
-    }
-    .conversationsLoading::after,
-    .conversationsLoading::before{
-      content: "";
-      background-image: linear-gradient(90deg,transparent,rgb(255, 255, 255),transparent);
-      background-size: 200% 100%;
-      background-repeat: 2;
-      animation: loadingEffect 1s linear infinite;
-      @apply absolute top-1/2 -translate-y-1/2 bg-gray-200 
-    }
-    .conversationsLoading::after{
-      @apply w-10 h-10  rounded-full translate-x-2
-    }
-    .conversationsLoading::before{
-      @apply w-3/4 h-[80%]  rounded-full translate-x-14
-    }
-     
-   .message-sent .text-content-message{
-     @apply bg-gradient-to-r from-purple-500 to-pink-500
-   }
-
-  .message-sent  + .message-sent .text-content-message{
-    border-radius: 30px 5px 5px 30px ;
-   
-  }
-   .message-sent:first-child  .text-content-message,
-   .received-message + .message-sent .text-content-message{
-    border-radius: 30px 30px 5px 30px;
-   }
-   
-  
-  .received-message  .text-content-message{
-    @apply  bg-gray-500
-  } 
-  .received-message .text-content-message:first-child ,
-  .message-sent + .received-message .text-content-message{
-   border-radius: 30px 30px 30px 5px;
-  }
-  .received-message  + .received-message .text-content-message{
-    border-radius: 5px 30px 30px 5px ;
-    
-  }
-  .add-media-container.hidden > .icon-2{
-    @apply  pointer-events-none  scale-0 duration-200 delay-200
-  }
-  /* .image-container::not(:has(:nth-child(2))){
-    @apply grid-cols-1
-  
-  }
-
-  .image-container:has(:nth-child(2)){
-    @apply grid-cols-2
-  
-  } */
-  
-}
-
-
-
-@keyframes loadingEffect{
-  from {
-    background-position: 200% 0%;
-   }
-  to{
-    background-position: 0% 0%;
-   }
-}
-
-
-
-@keyframes fullWidth{
-  from {
-     width: 0px;
-   }
-  to{
-    width: 100%;
-   }
-}
+html[dir=rtl] { --x: -1; --lh: 1.65 }
+*, *::before, *::after { box-sizing: border-box }
+[hidden] { display: none !important }
+html { background: var(--tint); color: var(--ink); -webkit-text-size-adjust: 100% }
+body { margin: 0; font: 400 15px/1.4 var(--font-rubik), system-ui, sans-serif }
+button, input, textarea { font: inherit; color: inherit }
+button { cursor: pointer; background: none; border: 0; padding: 0 }
+ul { list-style: none; margin: 0; padding: 0 }
+bdi { unicode-bidi: isolate }
+:focus-visible { outline: 2px solid var(--b1); outline-offset: 2px }
+input:focus-visible, textarea:focus-visible { outline: 0; box-shadow: none }
+.ic { flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
+html[dir=rtl] .flip { transform: scaleX(-1) }
+::-webkit-scrollbar { width: 8px; height: 8px } ::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--ink) 16%, transparent); border-radius: 8px }
+@keyframes fade-out { to { opacity: 0 } }
+@keyframes spring-in { from { opacity: 0; transform: translateY(18px) scale(.7) rotate(calc(var(--x) * -2.5deg)) } }
+@keyframes rise { from { opacity: 0; transform: translateY(16px) scale(.96) } }
+@keyframes pop { 0% { transform: scale(.5) } 100% { transform: none } }
+@keyframes tick { from { transform: scale(.2) rotate(-30deg); opacity: 0 } }
+@keyframes fade { to { opacity: 0 } } @keyframes fade-in { from { opacity: 0 } }
+@keyframes hop { 0%, 55%, 100% { transform: translateY(0) scale(1, 1) } 20% { transform: translateY(-7px) scale(.88, 1.15) } 38% { transform: translateY(0) scale(1.2, .8) } }
+@keyframes pulse { 50% { opacity: .35 } }
+@keyframes sheet-up { from { transform: translateY(60px) scale(.96); opacity: 0 } }
+@keyframes pop-menu { from { transform: scale(.82) translateY(-6px); opacity: 0 } }
+@keyframes fly { 0% { transform: none; opacity: 1 } 45% { transform: translate(calc(var(--x) * 34px), -34px) scale(.7) rotate(calc(var(--x) * 20deg)); opacity: 0 } 46% { transform: translate(calc(var(--x) * -30px), 30px) scale(.5); opacity: 0 } 100% { transform: scale(.3) rotate(calc(var(--x) * -90deg)); opacity: 0 } }
+@keyframes ring { from { transform: scale(1); opacity: .9 } to { transform: scale(1.9); opacity: 0 } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .001ms !important; animation-delay: 0s !important; transition-duration: .001ms !important; scroll-behavior: auto !important } }
+@keyframes ping { 0% { transform: scale(.7); opacity: .8 } 70%, 100% { transform: scale(1.7); opacity: 0 } }
+@keyframes shake { 0%, 100% { transform: none } 20% { transform: translateX(-6px) } 40% { transform: translateX(5px) } 60% { transform: translateX(-3px) } 80% { transform: translateX(2px) } }
+@keyframes row-in { from { opacity: 0; transform: translateY(-14px) scale(.97) } }
+@keyframes typ-out { to { opacity: 0; transform: scale(.6) translateY(6px) } }
+@keyframes typ-in { from { opacity: 0; transform: scale(.4, .5) translateY(14px) } }
+@keyframes rec-in { from { opacity: 0; transform: scaleX(.25) } }
+@keyframes bar { 0%, 100% { transform: scaleY(1) } 50% { transform: scaleY(1.7) } }
+@keyframes wiggle { 0%, 100% { transform: none } 25% { transform: rotate(-12deg) scale(1.1) } 60% { transform: rotate(8deg) scale(1.08) } }
+@keyframes shimmer { from { background-position: 200% 0 } to { background-position: -200% 0 } }
+@keyframes bump { 0% { transform: scale(1) } 40% { transform: scale(1.35) } 100% { transform: scale(1) } }

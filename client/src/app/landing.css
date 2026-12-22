@@ -1,0 +1,129 @@
+/* Landing page. Flat dark, tokens from globals.css. Logical properties only so RTL just works. */
+html:has(.lp) { scroll-behavior: smooth }
+.lp { background: var(--d0); color: var(--ink); overflow-x: clip; --pad: clamp(18px, 4vw, 40px); --sec: clamp(48px, 7vw, 88px) }
+.lp a { text-decoration: none }
+.lp a:not(.lp-btn) { color: inherit }
+.lp h1, .lp h2, .lp h3, .lp p, .lp figure { margin: 0 }
+.lp img { display: block; max-width: 100%; height: auto }
+.lp-wrap { width: 100%; max-width: 1320px; margin-inline: auto; padding-inline: var(--pad) }
+html[dir=rtl] .lp-h1, html[dir=rtl] .lp-h2 { letter-spacing: 0 }
+
+/* type */
+.lp-h1 { font-size: clamp(40px, 4.6vw, 66px); line-height: 1.04; letter-spacing: -.035em; font-weight: 600; text-wrap: balance }
+.lp-h2 { font-size: clamp(28px, 3.4vw, 44px); line-height: 1.12; letter-spacing: -.028em; font-weight: 600; text-wrap: balance }
+html[dir=rtl] .lp-h1 { line-height: 1.3 } html[dir=rtl] .lp-h2 { line-height: 1.35 }
+.lp-lead { font-size: clamp(16px, 1.4vw, 18px); line-height: 1.6; color: var(--muted); text-wrap: pretty; max-width: 52ch }
+
+/* buttons */
+.lp-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding-inline: 28px; border-radius: 999px; font-size: 16px; font-weight: 500; white-space: nowrap; border: 1px solid transparent; transition: transform .6s var(--spring), background-color .2s, border-color .2s }
+.lp-btn:hover { transform: scale(1.04) } .lp-btn:active { transform: scale(.96); transition-duration: .1s }
+.lp-btn-primary { background: var(--b1); color: var(--on-b) }
+.lp-btn-ghost { border-color: var(--dh); color: var(--ink) } .lp-btn-ghost:hover { border-color: var(--muted) }
+.lp-btn-sm { min-height: 44px; padding-inline: 20px; font-size: 15px }
+.lp-cta { display: flex; flex-wrap: wrap; gap: 12px }
+.lp-cta-c { justify-content: center }
+
+/* brand + nav */
+.lp-brand { display: inline-flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 600; letter-spacing: -.02em }
+.lp-mark { display: grid; place-items: center; background: var(--b1); color: var(--on-b); border-radius: 28%; flex: none; transition: transform .7s var(--spring) }
+.lp-brand:hover .lp-mark { transform: rotate(calc(var(--x) * -10deg)) scale(1.08) }
+.lp-mark svg { width: 74%; height: 74% }
+.lp-nav { position: sticky; top: 0; z-index: 20; background: var(--d0); border-block-end: 1px solid transparent; transition: border-color .3s }
+.lp-nav[data-stuck=true] { border-block-end-color: var(--dh) }
+.lp-nav-in { display: flex; align-items: center; gap: 32px; min-height: 64px }
+.lp-links { display: flex; gap: 28px; margin-inline-end: auto }
+.lp .lp-links a { position: relative; color: var(--muted); font-size: 15px; padding-block: 12px; transition: color .2s } .lp .lp-links a:hover { color: var(--ink) }
+.lp-links a::after { content: ""; position: absolute; inset-inline: 0; inset-block-end: 6px; height: 1.5px; background: var(--b1); transform: scaleX(0); transform-origin: left; transition: transform .45s var(--ease) }
+html[dir=rtl] .lp-links a::after { transform-origin: right }
+.lp-links a:hover::after, .lp-links a:focus-visible::after { transform: scaleX(1) }
+.lp-nav-end { display: flex; align-items: center; gap: 14px; margin-inline-start: auto }
+.lp-nav-login { font-size: 15px; font-weight: 500; padding: 12px 6px; color: var(--ink) }
+.lp-lang { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--d1); box-shadow: 0 0 0 1px var(--dh) }
+.lp-lang button { min-height: 38px; min-width: 46px; padding-inline: 12px; border-radius: 999px; font-size: 14px; font-weight: 500; color: var(--muted); transition: background-color .25s, color .25s, transform .5s var(--spring) }
+.lp-lang button:active { transform: scale(.92) }
+.lp-lang button[aria-pressed=true] { background: var(--b1); color: var(--on-b) }
+.lp-burger { display: none; width: 44px; height: 44px; place-items: center; border-radius: 12px; box-shadow: 0 0 0 1px var(--dh) }
+.lp-menu { border-block-start: 1px solid var(--dh); background: var(--d0); padding-block: 12px 24px }
+.lp-menu .lp-wrap { display: flex; flex-direction: column; gap: 4px }
+.lp-menu a:not(.lp-btn) { padding: 14px 0; font-size: 18px; border-block-end: 1px solid var(--dh) }
+.lp-menu .lp-btn { margin-block-start: 16px }
+@media (max-width: 860px) {
+  .lp-links { display: none } .lp-burger { display: grid } .lp-nav-in { gap: 12px }
+}
+@media (min-width: 861px) { .lp-menu { display: none !important } }
+@media (max-width: 600px) { .lp-hide-s, .lp-nav-login { display: none } }
+
+/* entrance: the one orchestrated moment. CSS only, so without JS everything is simply there. */
+.lp-in { animation: rise .9s var(--ease) both; animation-delay: var(--d, 0ms) }
+.lp-w { display: inline-block; animation: lp-word 1s var(--ease) both; animation-delay: calc(var(--i) * 70ms + 60ms) }
+@keyframes lp-word { from { opacity: 0; transform: translateY(.45em) } }
+@media (prefers-reduced-motion: no-preference) {
+  .lp[data-rv=on] .rv { opacity: 0; transform: translateY(18px) }
+  .lp[data-rv=on] .rv.in { opacity: 1; transform: none; transition: opacity .7s var(--ease), transform .9s var(--ease); transition-delay: calc(var(--i, 0) * 90ms) }
+}
+
+/* hero: text + live demo + feature chips */
+.lp-hero { padding-block: clamp(20px, 3vw, 40px) 0 }
+.lp-hero-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px }
+.lp-hero-text { display: flex; flex-direction: column; align-items: flex-start; gap: 20px }
+@media (min-width: 1100px) {
+  .lp-hero-grid { grid-template-columns: minmax(0, 420px) minmax(0, 1fr); grid-template-areas: "text demo" "try demo"; column-gap: clamp(32px, 4vw, 56px); row-gap: 28px; align-content: start }
+  .lp-hero-text { grid-area: text; padding-block-start: 12px }
+  .demo-slot { grid-area: demo }
+  .lp-try { grid-area: try; align-self: end }
+}
+.lp-try { display: flex; flex-direction: column; gap: 14px }
+.lp-try-l { font-size: 14px; color: var(--muted); line-height: 1.5 }
+.lp-chips { display: flex; flex-wrap: wrap; gap: 8px }
+.lp-tchip { min-height: 44px; padding-inline: 16px; border-radius: 999px; font-size: 14.5px; font-weight: 500; color: var(--ink); box-shadow: 0 0 0 1px var(--dh); transition: transform .6s var(--spring), background-color .2s, color .2s, box-shadow .2s }
+.lp-tchip:hover { box-shadow: 0 0 0 1px var(--muted); transform: translateY(-2px) } .lp-tchip:active { transform: scale(.94); transition-duration: .1s }
+.lp-tchip[aria-pressed=true] { background: var(--b1); color: var(--on-b); box-shadow: none }
+.lp-explain { min-height: 112px; padding: 14px 16px; border-radius: 16px; background: var(--d1); box-shadow: 0 0 0 1px var(--dh); font-size: 15px; line-height: 1.55; color: var(--muted) }
+.lp-explain b { color: var(--ink); font-weight: 500 }
+.lp-explain p { animation: fade-in .4s var(--ease) }
+.lp-legend { display: flex; gap: 8px; margin-block-start: 10px }
+.lp-legend span { padding: 3px 12px; border-radius: 99px; font-size: 13px; box-shadow: 0 0 0 1px var(--dh); transition: background-color .35s, color .35s, box-shadow .35s }
+.lp-legend span[data-on=true] { background: var(--b1); color: var(--on-b); box-shadow: none }
+@media (max-width: 1099px) { .lp-explain { min-height: 0 } }
+@media (max-width: 700px) { .demo { --h: clamp(480px, 76svh, 600px) } }
+
+/* also in the box */
+.lp-more { padding-block: var(--sec) 0 }
+.lp-more-in { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 6vw, 88px); align-items: center; padding: clamp(28px, 5vw, 56px); border-radius: clamp(20px, 3vw, 32px); background: var(--d1); box-shadow: 0 0 0 1px var(--dh) }
+.lp-more-text { display: flex; flex-direction: column; gap: 16px }
+.lp-phones { display: flex; justify-content: center; gap: clamp(10px, 2vw, 24px) }
+.lp-phone { flex: 0 1 190px; min-width: 0; border-radius: 28px; padding: 5px; background: #000; box-shadow: 0 0 0 1px var(--dh), 0 24px 40px -28px #000; transition: transform .7s var(--spring) }
+.lp-phone img { width: 100%; aspect-ratio: 390 / 844; object-fit: cover; border-radius: 23px }
+.lp-phone:nth-child(2) { margin-block-start: -18px }
+.lp-phone:hover { transform: translateY(-6px) }
+@media (max-width: 900px) { .lp-more-in { grid-template-columns: 1fr } .lp-phone:nth-child(2) { margin-block-start: 0 } }
+
+/* faq */
+.lp-faq-sec { padding-block: var(--sec); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 6vw, 88px); align-items: start }
+.lp-faq { interpolate-size: allow-keywords }
+.lp-faq details { border-block-start: 1px solid var(--dh) }
+.lp-faq details:last-child { border-block-end: 1px solid var(--dh) }
+.lp-faq summary { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 60px; padding-block: 12px; font-size: 17px; font-weight: 500; cursor: pointer; list-style: none }
+.lp-faq summary::-webkit-details-marker { display: none }
+.lp-faq summary::after { content: "+"; flex: none; font-size: 28px; font-weight: 400; line-height: 1; transition: transform .5s var(--spring); color: var(--muted) }
+.lp-faq details[open] summary::after { transform: rotate(45deg); color: var(--b1) }
+.lp-faq details p { padding-block-end: 22px; color: var(--muted); font-size: 16px; line-height: 1.65; max-width: 56ch }
+.lp-faq details::details-content { block-size: 0; overflow: clip; transition: block-size .4s var(--ease), content-visibility .4s allow-discrete }
+.lp-faq details[open]::details-content { block-size: auto }
+@media (max-width: 900px) { .lp-faq-sec { grid-template-columns: 1fr } }
+
+/* closing CTA */
+.lp-close-sec { padding-block-end: var(--sec) }
+.lp-close { display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; padding: clamp(36px, 6vw, 72px) var(--pad); border-radius: clamp(20px, 3vw, 32px); background: var(--b1); color: var(--on-b) }
+.lp-close .lp-lead { color: #111111b3; max-width: 40ch }
+.lp-close .lp-cta { margin-block-start: 8px }
+.lp-close .lp-btn-primary { background: var(--on-b); color: var(--b1) }
+.lp-close .lp-btn-ghost { border-color: #11111155; color: var(--on-b) } .lp-close .lp-btn-ghost:hover { border-color: var(--on-b) }
+
+/* footer */
+.lp-foot { border-block-start: 1px solid var(--dh); padding-block: 28px 32px }
+.lp-foot-in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px }
+.lp-foot-brand { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 20px }
+.lp-foot-brand p { color: var(--muted); font-size: 15px }
+.lp-foot-links { display: flex; flex-wrap: wrap; gap: 4px 24px }
+.lp-foot-links a { padding-block: 10px; font-size: 15px; color: var(--muted); transition: color .2s } .lp .lp-foot-links a:hover { color: var(--b1) }

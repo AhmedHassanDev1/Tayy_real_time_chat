@@ -10,7 +10,7 @@ let PaginationOption={
     Query: {
         fields: {
            conversations:{
-                keyArgs:false,
+                keyArgs:['archived'], // the archived list is a separate list
                 // offset 0 is a fresh list: replace it, so conversations that were left disappear
                 merge(existing=[],incoming,{args}){
                     let offset=args?.offset||0

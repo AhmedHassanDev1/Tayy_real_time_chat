@@ -1,0 +1,73 @@
+/* Auth pages: split screen, form card + quiet product panel. Flat dark, tokens from globals.css. */
+.a-page { min-height: 100dvh; display: grid; grid-template-columns: minmax(420px, 1fr) minmax(0, 1.15fr); background: var(--d0) }
+.a-side { display: grid; place-items: center; padding: var(--s6) }
+.a-card { width: 100%; max-width: 440px; background: var(--d1); border-radius: 28px; padding: 28px 32px 32px; box-shadow: var(--sh-card); animation: a-rise .7s var(--spring) both }
+@keyframes a-rise { from { opacity: 0; transform: translateY(28px) scale(.97) } }
+
+.a-top { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); margin-block-end: 28px }
+.a-brand { display: inline-flex; align-items: center; gap: 10px; font-size: 20px; letter-spacing: -.01em }
+.a-brand b { font-weight: 600; color: var(--ink) }
+.a-lang { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--d2) }
+.a-lang button { min-width: 44px; height: 30px; padding-inline: 12px; border-radius: 999px; font-size: 13px; font-weight: 500; color: var(--muted); transition: background .25s var(--ease), color .25s }
+.a-lang button[aria-pressed=true] { background: var(--b1); color: var(--on-b) }
+
+.a-h { margin: 0; font-size: 28px; line-height: 1.2; font-weight: 600; letter-spacing: -.02em; text-align: start }
+html[dir=rtl] .a-h { letter-spacing: 0; line-height: 1.4 }
+.a-sub { margin: 8px 0 24px; color: var(--muted); font-size: 15px; line-height: 1.5; text-align: start }
+
+.a-form { display: flex; flex-direction: column; gap: 2px }
+.a-field label { display: block; margin-block-end: 8px; font-size: 14px; font-weight: 500; color: var(--ink) }
+.a-input { position: relative; display: flex; align-items: center; height: 52px; border-radius: 16px; background: var(--d2); box-shadow: inset 0 0 0 1px var(--dh); transition: box-shadow .2s var(--ease) }
+.a-input:focus-within { box-shadow: 0 0 0 1.5px var(--b1) }
+.a-input.bad { box-shadow: inset 0 0 0 1px var(--danger) }
+.a-input.bad:focus-within { box-shadow: 0 0 0 1.5px var(--danger) }
+.a-input input { flex: 1; min-width: 0; height: 100%; padding-inline: 16px; background: none; border: 0; outline: 0; font-size: 16px; color: var(--ink); text-align: start; border-radius: inherit }
+.a-input input:-webkit-autofill { -webkit-text-fill-color: var(--ink); box-shadow: 0 0 0 100px var(--d2) inset; caret-color: var(--ink) }
+.a-eye { flex: none; width: 40px; height: 40px; margin-inline-end: 6px; display: grid; place-items: center; border-radius: 12px; color: var(--muted); transition: color .2s, background .2s, transform .4s var(--spring) }
+.a-eye:hover { color: var(--ink); background: var(--dh) }
+.a-eye:active { transform: scale(.88) }
+.a-err { margin: 0 0 8px; min-height: 22px; padding-block-start: 4px; font-size: 13px; line-height: 18px; color: var(--danger); text-align: start }
+.a-err:empty { visibility: hidden }
+
+.a-form-err { margin-block: 2px 14px; padding: 12px 14px; border-radius: 14px; background: var(--d2); box-shadow: inset 3px 0 0 var(--danger); color: var(--danger); font-size: 14px; line-height: 1.5; text-align: start; animation: a-shake .45s var(--ease) }
+html[dir=rtl] .a-form-err { box-shadow: inset -3px 0 0 var(--danger) }
+@keyframes a-shake { 20% { transform: translateX(-6px) } 45% { transform: translateX(5px) } 70% { transform: translateX(-3px) } }
+
+.a-btn { margin-block-start: 6px; height: 54px; width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 10px; border-radius: 999px; background: var(--b1); color: var(--on-b); font-size: 16px; font-weight: 600; transition: transform .4s var(--spring), opacity .2s }
+.a-btn:hover:not(:disabled) { transform: scale(1.015) }
+.a-btn:active:not(:disabled) { transform: scale(.96) }
+.a-btn:disabled { cursor: progress; opacity: .8 }
+.a-spin { width: 18px; height: 18px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--on-b) 25%, transparent); border-top-color: var(--on-b); animation: a-turn .7s linear infinite }
+@keyframes a-turn { to { transform: rotate(360deg) } }
+
+.a-alt { margin: 22px 0 0; text-align: center; color: var(--muted); font-size: 15px }
+.a-alt a { color: var(--ink); font-weight: 500; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--dh); margin-inline-start: 4px; transition: text-decoration-color .2s }
+.a-alt a:hover { text-decoration-color: var(--b1) }
+
+.a-done { display: flex; flex-direction: column; align-items: center; text-align: center; padding-block: 36px 24px }
+.a-done .a-sub { margin-block-end: 0; text-align: center }
+.a-done .a-h { text-align: center }
+.a-tick { width: 64px; height: 64px; margin-block-end: 20px; animation: tick .6s var(--spring) both }
+
+.a-panel { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: var(--s6); margin: var(--s4); padding: 48px 0 0; padding-inline-start: 48px; border-radius: 32px; background: var(--d1); box-shadow: 0 0 0 1px var(--dh); overflow: hidden }
+.a-copy { max-width: 440px; padding-inline-end: 48px }
+.a-copy h2 { margin: 0 0 12px; font-size: 34px; line-height: 1.2; font-weight: 600; letter-spacing: -.025em; text-wrap: balance }
+html[dir=rtl] .a-copy h2 { letter-spacing: 0; line-height: 1.45 }
+.a-copy p { margin: 0; color: var(--muted); font-size: 16px; line-height: 1.6 }
+.a-frame { margin: 0; flex: 1; min-height: 240px; border-start-start-radius: 20px; overflow: hidden; background: var(--d0); box-shadow: 0 0 0 1px var(--dh); animation: a-rise .9s .15s var(--spring) both }
+.a-frame { direction: ltr }
+.a-frame img { display: block; width: 150%; max-width: none; height: auto; object-fit: cover; object-position: top left }
+
+@media (max-width: 900px) {
+  .a-page { grid-template-columns: 1fr }
+  .a-panel { display: none }
+  .a-side { padding: 0; place-items: stretch; align-items: start }
+  .a-card { max-width: none; min-height: 100dvh; border-radius: 0; box-shadow: none; padding: 20px 20px 32px }
+  .a-top { margin-block-end: 28px }
+  .a-h { font-size: 26px }
+}
+@media (max-width: 900px) and (min-width: 560px) {
+  .a-side { padding: var(--s6); place-items: center }
+  .a-card { max-width: 480px; min-height: 0; border-radius: 28px; box-shadow: var(--sh-card); padding: 28px 32px 32px }
+}
+@media (prefers-reduced-motion: reduce) { .a-card, .a-frame, .a-tick { animation: none } }

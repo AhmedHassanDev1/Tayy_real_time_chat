@@ -1,0 +1,51 @@
+/* Calls: header buttons, incoming banner, call screen, history rows. Owner: client-calls agent. Tokens come from globals/chat.css. */
+.chat-head .iconbtn:disabled { opacity: .4; pointer-events: none }
+@media (max-width: 480px) { .chat-head .call-b { width: 38px; height: 38px; margin-inline: -3px } }
+
+/* round buttons shared by the banner and the call screen */
+.call-btn { width: 64px; height: 64px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); color: var(--ink); box-shadow: 0 0 0 1px var(--hair); transition: transform .4s var(--spring), background .2s, color .2s }
+.call-btn:hover { background: var(--soft-2) } .call-btn:active { transform: scale(.92) }
+.call-btn .ic { width: 26px; height: 26px }
+.call-btn.off, .call-btn.acc { background: var(--b1); color: var(--on-b) }
+.call-btn.end, .call-btn.dec { background: var(--danger); color: #1a0705 }
+
+/* incoming: compact card at the top, above the app */
+.call-in { position: fixed; z-index: 85; inset-block-start: max(var(--s3), env(safe-area-inset-top)); inset-inline: var(--s3); max-width: 440px; margin-inline: auto; display: flex; align-items: center; gap: var(--s3); padding: var(--s3); border-radius: 28px; background: var(--surface); box-shadow: var(--sh-card), 0 18px 50px -10px #000c; animation: rise .6s var(--spring) both }
+.call-in .who { flex: 1; min-width: 0; display: grid; gap: 1px }
+.call-in .who b { font-size: 16px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.call-in .who span { color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.call-in .call-btn { width: 48px; height: 48px } .call-in .call-btn .ic { width: 22px; height: 22px }
+
+/* outgoing / connecting / active: full screen, above the app and below toasts */
+.call-screen { position: fixed; inset: 0; z-index: 65; display: flex; flex-direction: column; overflow: hidden; background: var(--tint); color: var(--ink); animation: fade-in .3s var(--ease) }
+.call-remote { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .3s }
+.call-screen.live .call-remote { opacity: 1 }
+.call-stage { position: relative; z-index: 1; flex: 1; display: grid; align-content: center; justify-items: center; gap: var(--s3); padding: var(--s6); text-align: center; pointer-events: none }
+.call-stage .av::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--b1); opacity: 0; pointer-events: none }
+.call-screen[data-ring] .call-stage .av::after { animation: ring 1.8s var(--ease) infinite }
+.call-name { font-size: 24px; font-weight: 600; line-height: 1.25; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.call-st { margin: 0; min-height: 22px; color: var(--muted); font-size: 15px; font-variant-numeric: tabular-nums }
+.call-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s2); min-height: 28px }
+.call-chip { padding: 4px 12px; border-radius: 14px; background: var(--surface-2); color: var(--ink); font-size: 13px; font-weight: 500 }
+.call-pip { position: absolute; z-index: 2; inset-block-start: max(var(--s4), env(safe-area-inset-top)); inset-inline-end: var(--s4); width: 108px; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 20px; background: var(--surface-2); box-shadow: var(--sh-card); transform: scaleX(-1) }
+.call-bar { position: relative; z-index: 2; display: flex; justify-content: center; gap: var(--s5); padding: var(--s4) var(--s4) max(var(--s7), env(safe-area-inset-bottom)) }
+
+/* video flowing: name and timer move to the top over the picture */
+.call-screen.live .call-stage { position: absolute; inset-block-start: 0; inset-inline: 0; flex: none; align-content: start; justify-items: start; gap: 2px; padding: max(var(--s4), env(safe-area-inset-top)) 132px var(--s6) var(--s4); text-align: start; background: linear-gradient(#000000a6, transparent) }
+.call-screen.live .call-stage .av { display: none }
+.call-screen.live .call-name { font-size: 18px }
+.call-screen.live .call-st { color: var(--ink) }
+.call-screen.live .call-chips { justify-content: flex-start; min-height: 0 }
+.call-screen.live .call-bar { margin-block-start: auto; background: linear-gradient(transparent, #000000a6) }
+.call-screen.live { justify-content: flex-end }
+
+@media (min-width: 760px) { .call-pip { width: 176px; aspect-ratio: 4 / 3 } .call-screen.live .call-stage { padding-inline-end: 208px } }
+@media (prefers-reduced-motion: reduce) { .call-screen[data-ring] .call-stage .av::after { animation: none } }
+
+/* history sheet */
+.call-list { max-height: min(60vh, 520px); overflow-y: auto }
+.call-sub { display: flex; align-items: center; gap: 6px; margin-block-start: 2px; color: var(--muted); font-size: 13px; font-weight: 400 }
+.call-sub .ic { width: 15px; height: 15px }
+.call-sub.missed { color: var(--danger) }
+.call-sub .tm { margin-inline-start: auto; flex: none }
+.mem .iconbtn:disabled { opacity: .4; pointer-events: none }

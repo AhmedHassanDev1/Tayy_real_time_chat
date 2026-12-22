@@ -2,7 +2,7 @@
 import { query, transaction } from "../models/index.js"
 import { AppError } from "../utils/errors.js"
 import { toUsers } from "../utils/realtime.js"
-import { limit, badInput, isId, membership, memberIds, blockedEitherWay, assertNotBlocked } from "./access.js"
+import { limit, badInput, isId, membership, memberIds, assertNotBlocked } from "./access.js"
 import { MAX_TEXT, MESSAGE_COLS, MESSAGE_FROM, messageRow, ownVisibleMessage, storeMessage, announce, toMessage } from "./chat.js"
 
 const MAX_FORWARD_TARGETS = 5
@@ -19,16 +19,16 @@ export async function editMessage(userId, messageId, text) {
   if (message.sender_id !== userId) throw new AppError("FORBIDDEN", "only the sender can edit a message")
   if (message.type !== "text" || message.media.length) throw badInput("only text messages can be edited")
 
+  // a blocked pair cannot exchange new text, so an edit is refused like a send (history would show it otherwise)
+  const { type } = await membership(userId, message.conversation_id)
+  const audience = await memberIds(message.conversation_id)
+  if (type === "conversation") await assertNotBlocked(userId, audience.filter(id => id !== userId))
+
   const { rowCount } = await query(
     'UPDATE messages SET text_content = $2, edited_at = now(), "updatedAt" = now() WHERE _id = $1 AND deleted_at IS NULL',
     [messageId, text])
   if (!rowCount) throw notFound()
   const result = toMessage(await messageRow(query, "m._id = $1", [messageId]), userId)
-
-  // after a block the other side must not receive new text from this user
-  const { type } = await membership(userId, message.conversation_id)
-  let audience = await memberIds(message.conversation_id)
-  if (type === "conversation" && await blockedEitherWay(userId, audience.filter(id => id !== userId))) audience = [userId]
   toUsers(audience, "message-updated", result)
   return result
 }

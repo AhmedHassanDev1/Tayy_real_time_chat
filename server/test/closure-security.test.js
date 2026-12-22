@@ -89,3 +89,11 @@ test("privacy: hiding presence stops online events and IsOnline for every viewer
   assert.equal((await ok(b, "{ me { show_presence } }")).me.show_presence, false)
   sb.close()
 })
+
+test("a blocked pair cannot edit messages across the block, and the stored text does not change", async () => {
+  const { a, b, msg } = await setup()
+  await ok(b, "mutation($u:ID!){ block_user(user_id:$u) }", { u: a._id })
+  assert.match(await fail(a, "mutation($m:ID!){ edit_message(message_id:$m,text_content:\"new text\"){ _id } }", { m: msg }), /cannot contact/)
+  const stored = (await h.query("SELECT text_content, edited_at FROM messages WHERE _id = $1", [msg])).rows[0]
+  assert.equal(stored.text_content, "secret plan"); assert.equal(stored.edited_at, null)
+})

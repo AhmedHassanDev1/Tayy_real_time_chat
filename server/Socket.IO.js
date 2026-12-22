@@ -7,6 +7,7 @@ import { rateLimit } from "./utils/rateLimit.js"
 import { AppError } from "./utils/errors.js"
 import { log } from "./utils/log.js"
 import { limit, badInput } from "./Services/access.js"
+import { registerCalls } from "./Services/calls.js"
 import { markReceipt, deleteForEveryone, hideMessage, typing, presenceAudience } from "./Services/chat.js"
 
 // Presence is a connection count per user, so one closed tab does not mark the user offline.
@@ -29,7 +30,8 @@ export const presenceSettled = () => Promise.allSettled(pending)
 export function attachSockets(httpServer) {
   const io = new Server(httpServer, {
     cors: { origin: CLIENT_URL, credentials: true },
-    maxHttpBufferSize: 16 * 1024,
+    // 64 KB: a video offer with all codecs is ~15 KB of SDP; every other event is a few hundred bytes
+    maxHttpBufferSize: 64 * 1024,
     // CORS alone does not stop a cross-site websocket upgrade
     allowRequest: (req, done) => done(null, !req.headers.origin || req.headers.origin === CLIENT_URL)
   })
@@ -74,7 +76,8 @@ export function attachSockets(httpServer) {
     })
     on("message-delivered", data => markReceipt(userId, data?.conversation_id, data?.message_id, "delivered"))
     on("mark-read", data => markReceipt(userId, data?.conversation_id, data?.message_id, "read"))
-    on("typing", data => typing(userId, data?.conversation_id, data?.isTyping))
+    registerCalls(socket, userId, on)
+    on("typing", data => typing(userId, data?.conversation_id, data?.isTyping, data?.kind))
 
     const track = delta => {
       const work = presence(userId, delta)

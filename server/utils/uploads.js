@@ -91,11 +91,17 @@ async function uploadOne(file) {
   }
 }
 
-// Best-effort cleanup of uploaded assets; never throws.
+// Forwarded copies share one Cloudinary asset. The chat service registers a check so an asset is destroyed
+// only once no message row references it (kept out of here so this module needs no database).
+let isReferenced = async () => false
+export const setAssetGuard = guard => { isReferenced = guard }
+
+// Best-effort cleanup of uploaded assets; never throws. Call it after the rows are gone.
 export async function destroyAssets(media) {
   for (const item of media ?? []) {
     if (!item?.public_id) continue
     try {
+      if (await isReferenced(item.public_id)) continue
       // invalidate: otherwise the CDN keeps serving a deleted attachment from cache
       await cloudinary.uploader.destroy(item.public_id, { resource_type: item.type === "image" ? "image" : "video", invalidate: true })
     } catch (err) {

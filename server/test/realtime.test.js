@@ -215,6 +215,14 @@ test("after a reconnect, messages(after_id) returns exactly the missed messages"
   assert.deepEqual(nothing.data.messages, [])
 })
 
+test("recording is relayed as a typing kind", async () => {
+  const alice = await h.createUser("Alice"), bob = await h.createUser("Bob")
+  const aliceSocket = await h.socketFor(alice), bobSocket = await h.socketFor(bob)
+  const sent = await direct(alice, bob, "voice soon")
+  await h.emit(aliceSocket, "typing", { conversation_id: sent.conversation_id, isTyping: true, kind: "recording" })
+  assert.deepEqual(await h.received(bobSocket, "typing"), { conversation_id: sent.conversation_id, user_id: alice._id, isTyping: true, kind: "recording" })
+})
+
 // Must stay last: it replaces the running app on the same port, so the harness's teardown closes the old instance.
 test("messages and sessions survive a server restart", async () => {
   const alice = await h.createUser("Alice"), bob = await h.createUser("Bob")

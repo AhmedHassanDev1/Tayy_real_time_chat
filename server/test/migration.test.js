@@ -66,9 +66,9 @@ async function seedLegacy() {
   `)
 }
 
-test("the first run applies the closure migration and returns its name", async () => {
+test("the first run applies the pending migrations in order and returns their names", async () => {
   const applied = await migrate(MIGRATION_URL)
-  assert.deepEqual(applied, ["002_backend_closure.sql"])
+  assert.deepEqual(applied, ["002_backend_closure.sql", "003_functional_completion.sql"])
 })
 
 test("conversation_members is backfilled from members[] and skips users that do not exist", async () => {
@@ -121,7 +121,7 @@ test("no rows are lost and legacy columns keep their data", async () => {
 
 test("running migrate again applies nothing", async () => {
   assert.deepEqual(await migrate(MIGRATION_URL), [])
-  assert.equal((await rows("SELECT count(*)::int AS n FROM schema_migrations"))[0].n, 1)
+  assert.equal((await rows("SELECT count(*)::int AS n FROM schema_migrations"))[0].n, 2)
 })
 
 test("after migration new messages continue the sequence and the direct key is unique", async () => {

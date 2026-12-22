@@ -27,7 +27,7 @@ export async function searchUsers(userId, value) {
 }
 
 export async function getMe(userId) {
-  const { rows: [user] } = await query("SELECT _id, name, image FROM users WHERE _id = $1", [userId])
+  const { rows: [user] } = await query("SELECT _id, name, image, show_presence FROM users WHERE _id = $1", [userId])
   return user
 }
 

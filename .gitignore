@@ -37,3 +37,14 @@ yarn-error.log*
 next-env.d.ts
 .neon
 node_modules/
+/client/.next-fn/
+/client/.next-*/
+
+# demo build for screenshots/video
+/client/.next-demo/
+/video/scripts/assets/
+/video/node_modules/
+/video/out/
+/video/scripts/demo-state.json
+/video/scripts/*.log
+/video/scripts/state.json

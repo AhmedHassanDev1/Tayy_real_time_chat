@@ -30,5 +30,6 @@ services:
         NEXT_PUBLIC_API_URL: ${PUBLIC_API_URL:?Set PUBLIC_API_URL, e.g. https://api.example.com/graphql}
         NEXT_PUBLIC_AUTH_URL: ${PUBLIC_AUTH_URL:?Set PUBLIC_AUTH_URL, e.g. https://api.example.com/auth}
         NEXT_PUBLIC_SOCKET_IO: ${PUBLIC_SOCKET_IO_URL:?Set PUBLIC_SOCKET_IO_URL, e.g. https://api.example.com}
+        NEXT_PUBLIC_ICE_SERVERS: ${PUBLIC_ICE_SERVERS:-}
     environment:
       NEXTAUTH_URL: ${NEXTAUTH_URL:?Set NEXTAUTH_URL to the public frontend URL, e.g. https://app.example.com}

@@ -79,6 +79,7 @@ services:
         NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000/graphql}
         NEXT_PUBLIC_AUTH_URL: ${NEXT_PUBLIC_AUTH_URL:-http://localhost:8000/auth}
         NEXT_PUBLIC_SOCKET_IO: ${NEXT_PUBLIC_SOCKET_IO:-http://localhost:8000}
+        NEXT_PUBLIC_ICE_SERVERS: ${NEXT_PUBLIC_ICE_SERVERS:-}
     image: messenger-client:local
     init: true
     restart: unless-stopped

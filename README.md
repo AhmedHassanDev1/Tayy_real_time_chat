@@ -1,35 +1,37 @@
-# 💬 Messenger Clone
+# 💬 Tayy
 
 A real-time messaging web application inspired by modern chat platforms, built to demonstrate full-stack development skills including authentication, real-time communication, and responsive UI design.
 
 ## 📸 Preview
-### home page
-![Home Page](./overview/home.png)
-### log in page
-![login Page](./overview/login.png)
-### sign up page
-![signup Page](./overview/signup.png)
 
-Chat interface
-Conversations list
-Online users indicator
+| Chat (English, LTR) | Chat (Arabic, RTL) |
+|---|---|
+| ![Chat](./client/public/shots/1-desktop-chat.png) | ![Arabic chat](./client/public/shots/2-desktop-arabic.png) |
+
+| Mobile list | Mobile chat |
+|---|---|
+| ![Mobile list](./client/public/shots/3-mobile-list.png) | ![Mobile chat](./client/public/shots/4-mobile-chat.png) |
+
+Call, menu and information-panel screenshots from the acceptance run are in [docs/acceptance/screens](docs/acceptance/screens).
 
 ## 🧠 Features
-🔐 User authentication (Login / Register)
-💬 Real-time messaging between users
-🟢 Online / Offline user status
-📂 Conversation management
-🔔 Live message updates (WebSockets / Socket.io)
-📱 Responsive UI (Mobile + Desktop)
-🧾 Message history persistence
+🔐 Sign up, log in, revocable sessions
+💬 Real-time text, photos and voice messages, typing, delivered / read receipts
+✏️ Edit, reply, forward, copy, unsend (for me / for everyone)
+📌 Pin, mute, archive, mark unread, delete chats; message and people search
+👥 Groups with admins, add / remove / rename / leave; block users
+🟢 Presence, with a "hide my online status" privacy switch
+🔔 Browser notifications (muted chats stay quiet)
+📞 One-to-one voice and video calls (WebRTC), incoming-call UI, missed calls, call history, reconnection
+🌍 English / Arabic (RTL), responsive desktop and mobile
 
 ## 🛠️ Tech Stack
 ## Frontend
-- Next.js 14 (App Router) and React 18
+- Next.js 15 (App Router) and React 19
 - Apollo Client (GraphQL)
 - NextAuth.js (session bridge to the server's cookie auth)
-- Tailwind CSS
-- Socket.IO Client
+- Hand-written CSS (a dark, flat design system; English LTR and Arabic RTL)
+- Socket.IO Client and the browser's WebRTC API
 
 ## Backend
 - Node.js 20+ (the Docker image uses Node 22)
@@ -38,6 +40,41 @@ Online users indicator
 - Redis for presence (online users)
 - JWT in an httpOnly cookie, bcrypt password hashing
 - Cloudinary for uploads
+
+## 🏗️ Architecture
+
+```
+Browser (Next.js 15 / React 19)
+  ├─ GraphQL over HTTPS ──────┐   queries and mutations, cookie auth, multipart uploads
+  ├─ REST /auth ──────────────┤   sign up, log in, log out, session check
+  ├─ Socket.IO ───────────────┤   live events and call signalling
+  └─ WebRTC (peer to peer) ─── other browser      audio and video never touch the server
+                              ▼
+        Node server (Express, Apollo Server 5, Socket.IO)
+          ├─ PostgreSQL (Neon)   source of truth: users, sessions, conversations, messages, calls
+          ├─ Redis               presence (who is online)
+          └─ Cloudinary          images, voice notes, video
+```
+
+- **Auth:** a JWT in an httpOnly cookie names a row in `sessions`; deleting the row revokes it for HTTP and sockets. NextAuth only bridges that cookie to the Next.js session.
+- **Real time:** a socket joins only its own `user:<id>` room. Clients cannot send messages through sockets; the server emits after the database commit, so a client never sees something that was not saved.
+- **State:** `conversation_members` holds each person's role, read/delivered watermarks and private state (pinned, archived, muted, unread, hidden). `messages.seq` is a global ordering used for receipts and recovery after a reconnect.
+- **Calls:** one `calls` row per attempt. The server authorizes (membership, blocks, busy), relays SDP and ICE, times out ringing at 45 s, and writes the history message. Details in [docs/CALLS_CONTRACT.md](docs/CALLS_CONTRACT.md).
+- **Where to look:** `server/Services/` (rules), `server/schema/` and `server/resolvers/` (GraphQL), `server/Socket.IO.js`, `client/src/components/chat/`, `client/src/utils/call.js` (WebRTC engine).
+
+## ⚠️ Known limitations
+
+These are accepted for this portfolio project.
+
+- **No TURN server.** Calls use public STUN only. Two people behind symmetric NATs or strict firewalls cannot connect and see "Call failed". Fix: run coturn and set `NEXT_PUBLIC_ICE_SERVERS`.
+- **Single server instance.** Rate limits, socket rooms and call timers (ring timeout, reconnect grace) are in memory.
+- A callee who reconnects while a call is still ringing does not get the offer again.
+- The Archived tab and message search cover the first 50 chats loaded.
+- Deleting a chat in one browser tab does not clear another open tab's cache until it refreshes.
+- Real packet loss during a call (ICE restart) was tested by forcing the code path, not by degrading a real network.
+- Verified on Postgres 17 locally and 18 on Neon.
+
+Test and acceptance evidence: [docs/acceptance/FUNCTIONAL_CLOSURE.md](docs/acceptance/FUNCTIONAL_CLOSURE.md) and [docs/acceptance/DEPLOYMENT_CLOSURE.md](docs/acceptance/DEPLOYMENT_CLOSURE.md).
 
 ## 🧠 What I Learned
 - Building real-time systems with Socket.io
@@ -87,7 +124,20 @@ cd server
 npm test
 ```
 
-The frontend's one test needs no services (Node 22.15+): `cd client && npm test`.
+The frontend's tests need no services (Node 22.15+): `cd client && npm test`.
+
+### Calls (WebRTC)
+
+Media is peer to peer; the server only relays signalling over the existing Socket.IO connection (contract: [docs/CALLS_CONTRACT.md](docs/CALLS_CONTRACT.md)). Browsers need **HTTPS** (or `localhost`) for camera and microphone access.
+
+By default calls use one public STUN server, which works for most home and office networks. Users behind symmetric NATs or strict firewalls need a **TURN** server (for example coturn): set `NEXT_PUBLIC_ICE_SERVERS` (a JSON array of `RTCIceServer`) at client build time. Docker: `NEXT_PUBLIC_ICE_SERVERS` in `docker-compose.yml`, `PUBLIC_ICE_SERVERS` with the production override. Without TURN, such pairs will see "Call failed".
+
+### Checks
+
+```bash
+cd server && npm run lint && npm test     # lint fails on duplicate object keys
+cd client && npm run lint && npm test && npm run build
+```
 
 ## 🐳 Docker deployment
 
@@ -128,7 +178,7 @@ Notes:
 
 Moving from the earlier MongoDB version is a breaking change. Users must log in again.
 
-1. Take a backup of the database (or create a Neon branch).
+1. Take a backup of the database (on Neon: `neon branches create --name backup-<date> --parent <production branch>`, an instant copy-on-write snapshot).
 2. Run migrations **before** starting the new server:
    ```bash
    cd server
@@ -137,7 +187,11 @@ Moving from the earlier MongoDB version is a breaking change. Users must log in 
    With the compose stack, the `migrate` service does this automatically before the server starts.
 3. Start the new server and client.
 
+The latest migration, `003_functional_completion.sql`, is additive (new columns, the `calls` table); nothing is dropped. It must be applied before the new server starts, because the server now selects the new columns.
+
 Migrations are idempotent and tracked in the `schema_migrations` table, so re-running them is safe.
+
+**Rollback.** Migration 003 only adds columns and a table, and the previous server code ignores them, so the safe rollback is to redeploy the previous server build and leave the schema as it is. Restoring the data to the backup (`neon branches restore <production> backup-<date>`) discards everything written since the backup, so use it only if the data itself is damaged.
 
 ### Reverse proxy (nginx example)
 

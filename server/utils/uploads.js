@@ -96,7 +96,8 @@ export async function destroyAssets(media) {
   for (const item of media ?? []) {
     if (!item?.public_id) continue
     try {
-      await cloudinary.uploader.destroy(item.public_id, { resource_type: item.type === "image" ? "image" : "video" })
+      // invalidate: otherwise the CDN keeps serving a deleted attachment from cache
+      await cloudinary.uploader.destroy(item.public_id, { resource_type: item.type === "image" ? "image" : "video", invalidate: true })
     } catch (err) {
       log("error", "cloudinary destroy failed", { reason: err.message })
     }

@@ -8,7 +8,7 @@ All workflows pass against isolated Postgres and Redis. Two essential checks cou
 
 | Blocker | Evidence | Smallest next action |
 |---|---|---|
-| Real attachment upload is unverified. Success paths only ran against a stubbed Cloudinary. | `CLOUD_NAME`, `CLOUD_API_KEY` and `CLOUD_API_SECRET` are empty in `server/.env`. | Fill in those three values (a free account is enough), then upload and delete one image. |
+| The fix that purges deleted attachments from Cloudinary's CDN is not confirmed against the real service. | A real upload and delete removed the file from the account, but its public URL still returned 200. The delete call now sends `invalidate: true` (unit tested only). | Upload and delete one more test image, then confirm the URL stops serving (the purge can take a few minutes). |
 | The repository Dockerfiles were never built as written. | `npm ci` inside containers fails on this machine with `UNABLE_TO_VERIFY_LEAF_SIGNATURE` (TLS interception). Images were built from dependencies fetched on the host, with scratch Dockerfiles. | Run `docker compose build` on a network without TLS interception, or in CI. |
 
 No known critical or high exploitable vulnerability remains in the runtime code or runtime dependencies.
@@ -50,7 +50,7 @@ No known critical or high exploitable vulnerability remains in the runtime code 
 | Typing indicator | Absent (empty stub) | Verified | API only |
 | Delivered / read receipts | Absent | Verified | API only (client sends them, shows none) |
 | Attachments: validation, limits, cleanup | Defective | Verified with stubbed storage | Yes |
-| Attachments: real storage | Unknown | **Unverified** (blocker) | Yes |
+| Attachments: real storage | Unknown | Image upload and account delete verified; **CDN purge unconfirmed** (blocker); audio and video not tried | Yes |
 | User search and privacy | Partial | Verified | Yes |
 | Block and unblock | Absent | Verified | API only |
 | Push or browser notifications | Absent | Out of scope | No |
@@ -66,6 +66,7 @@ No known critical or high exploitable vulnerability remains in the runtime code 
 | Critical | NextAuth accepted any identity the browser posted | Identity verified against the backend `/auth/me` | `client/test/authorize.test.mjs` |
 | Critical | Vulnerable dependencies, including Next.js remote code execution | Upgraded (see section 8) | `npm audit` |
 | High | Uploads: path traversal, no content or size checks | Random temp names, magic-byte detection, 10 files of 10 MB | `uploads.test.js`, `integration.test.js` |
+| High | Deleted attachments stayed reachable at their public URL (CDN cache) | Delete now purges the CDN copy | `uploads.test.js` |
 | High | 30-day token readable by scripts, not revocable | httpOnly cookie, revocable sessions, pinned algorithm | `integration.test.js`, `security.test.js` |
 | High | No brute-force or abuse limits | Limits on login, signup, send, new conversations, search, uploads, sockets, events, API | `security.test.js`, `smoke.test.js` |
 | Medium | Account enumeration at login | Same message and hashing cost for unknown email | `integration.test.js` |
@@ -127,6 +128,8 @@ Test names and totals from the final run, made after the last code change: [docs
 | Attachment with invalid storage credentials | Refused, nothing stored |
 | Logout | Session deleted, `/chat` redirects |
 | Notifications | Not supported |
+
+**Real Cloudinary** (one 1x1 PNG through `utils/uploads.js`, then deleted): upload succeeded, URL returned 200 `image/png`, the asset was gone from the account after delete, the same URL still returned 200 from cache. This led to the `invalidate` fix. Not run through the UI.
 
 **Timing** (one machine, in-process server, Postgres and Redis in Docker, other work running; indicative only, numbers varied about 2x between runs):
 

@@ -7,11 +7,11 @@ import { fileURLToPath } from "node:url"
 import pg from "pg"
 
 const here = dirname(fileURLToPath(import.meta.url))
-const ADMIN_URL = process.env.TEST_DATABASE_URL || "postgres://postgres:test@127.0.0.1:55611/t1"
+const ADMIN_URL = process.env.TEST_DATABASE_URL || "postgres://postgres:test@127.0.0.1:55611/messenger_test"
 const adminTarget = new URL(ADMIN_URL)
 if (!["127.0.0.1", "localhost"].includes(adminTarget.hostname)) throw new Error("migration test only runs against a local database")
 
-const DB_NAME = "t1_migration"
+const DB_NAME = "messenger_migration_test"
 const migrationTarget = new URL(ADMIN_URL)
 migrationTarget.pathname = `/${DB_NAME}`
 const MIGRATION_URL = migrationTarget.toString()

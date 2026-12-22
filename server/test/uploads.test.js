@@ -102,7 +102,8 @@ test("a second invalid file destroys the first uploaded asset", async () => {
   assert.equal(uploadCalls.length, 1)
   assert.equal(destroyCalls.length, 1)
   assert.equal(destroyCalls[0].id, "messenger/1")
-  assert.deepEqual(destroyCalls[0].opts, { resource_type: "image" })
+  // invalidate keeps a deleted attachment from being served out of the CDN cache
+  assert.deepEqual(destroyCalls[0].opts, { resource_type: "image", invalidate: true })
   assert.equal(fs.readdirSync(tmpDir).length, 0)
 })
 
